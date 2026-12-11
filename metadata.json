@@ -1,0 +1,6 @@
+{
+  "name": "Women's Care | العناية بالمرأة",
+  "description": "Offline-ready women's health companion for cycle & ovulation tracking, pregnancy care, AI medical report simplification, calm breathing, and private local history.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
