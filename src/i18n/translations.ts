@@ -140,6 +140,24 @@ export interface TranslationBundle {
   tipThird: string;
   cycleSummarySpeech: string;
   pregnancySummarySpeech: string;
+  symptomsSectionTitle: string;
+  symptomsSectionSubtitle: string;
+  timingPms: string;
+  timingDuring: string;
+  timingPost: string;
+  symptomCramps: string;
+  symptomFatigue: string;
+  symptomMood: string;
+  symptomBloating: string;
+  symptomHeadache: string;
+  symptomBreast: string;
+  symptomBackache: string;
+  symptomStress: string;
+  symptomNotesLabel: string;
+  symptomNotesPlaceholder: string;
+  saveSymptomsLog: string;
+  stressReliefShortcut: string;
+  oasisStressNote: string;
 }
 
 const EN: TranslationBundle = {
@@ -260,6 +278,24 @@ const EN: TranslationBundle = {
   tipThird: 'Keep regular prenatal checkups, elevate your feet when resting, practice calm Oasis breathing, and prepare your hospital bag peacefully.',
   cycleSummarySpeech: 'Your next period is expected on {nextPeriod}, in {days} days. Your estimated ovulation date is {ovulation}.',
   pregnancySummarySpeech: 'You are in week {week}, day {day} of your pregnancy, in the {trimester}. Your estimated due date is {dueDate}.',
+  symptomsSectionTitle: 'Pre- & Post-Menstrual Symptoms Log',
+  symptomsSectionSubtitle: 'Record how you feel before, during, or after your period to track patterns and reduce stress.',
+  timingPms: 'Before Period (PMS)',
+  timingDuring: 'During Period',
+  timingPost: 'After Period',
+  symptomCramps: 'Cramps',
+  symptomFatigue: 'Fatigue',
+  symptomMood: 'Mood changes',
+  symptomBloating: 'Bloating',
+  symptomHeadache: 'Headache',
+  symptomBreast: 'Tenderness',
+  symptomBackache: 'Backache',
+  symptomStress: 'Stress / Anxiety',
+  symptomNotesLabel: 'Personal Symptom Notes',
+  symptomNotesPlaceholder: 'Write any pre-menstrual or post-menstrual symptoms, pain levels, or sleep notes...',
+  saveSymptomsLog: 'Save Symptoms to History',
+  stressReliefShortcut: 'Ease Stress in Calm Oasis',
+  oasisStressNote: 'Slow, rhythmic 4-4-4 breathing signals safety to your nervous system, lowering cortisol and easing physical tension in under two minutes.',
 };
 
 const AR: TranslationBundle = {
@@ -380,6 +416,24 @@ const AR: TranslationBundle = {
   tipThird: 'التزمي بزيارات المتابعة الدورية، وارفعي قدميكِ عند الراحة، ومارسي تنفس واحة الهدوء، وجهّزي حقيبة الولادة بهدوء.',
   cycleSummarySpeech: 'موعد دورتكِ القادمة المتوقع هو {nextPeriod}، بعد {days} يوماً. يوم التبويض المتوقع هو {ovulation}.',
   pregnancySummarySpeech: 'أنتِ الآن في الأسبوع {week} واليوم {day} من الحمل، في {trimester}. موعد الولادة المتوقع هو {dueDate}.',
+  symptomsSectionTitle: 'سجل أعراض ما قبل الدورة وما بعدها',
+  symptomsSectionSubtitle: 'دوّني مشاعركِ وأعراضكِ قبل الدورة الشهرية أو أثناءها أو بعدها لمتابعة صحتكِ وتخفيف التوتر.',
+  timingPms: 'ما قبل الدورة (PMS)',
+  timingDuring: 'أثناء الدورة',
+  timingPost: 'ما بعد الدورة',
+  symptomCramps: 'تقلصات',
+  symptomFatigue: 'إرهاق وتعب',
+  symptomMood: 'تقلب المزاج',
+  symptomBloating: 'انتفاخ',
+  symptomHeadache: 'صداع',
+  symptomBreast: 'ألم الثدي',
+  symptomBackache: 'ألم الظهر',
+  symptomStress: 'ضغط نفسي / قلق',
+  symptomNotesLabel: 'ملاحظات الأعراض الشخصية',
+  symptomNotesPlaceholder: 'اكتبي أعراض ما قبل الدورة أو ما بعدها، أو مستوى الألم والنوم...',
+  saveSymptomsLog: 'حفظ الأعراض في سجل متابعتي',
+  stressReliefShortcut: 'تقليل الضغط النفسي (واحة الهدوء)',
+  oasisStressNote: 'التنفس المنتظم (٤-٤-٤) يرسل إشارة أمان للجهاز العصبي، مما يهدئ القلق ويخفف التوتر النفسي والجسدي خلال دقائق.',
 };
 
 const FR: Partial<TranslationBundle> = {
@@ -428,6 +482,12 @@ const FR: Partial<TranslationBundle> = {
   historyTitle: 'Mon Historique de Santé',
   clearAllData: 'Effacer les données',
   voiceHelpButton: 'Aide Vocale Rapide',
+  symptomsSectionTitle: 'Journal des symptômes pré et post-menstruels',
+  timingPms: 'Avant les règles (SPM)',
+  timingDuring: 'Pendant les règles',
+  timingPost: 'Après les règles',
+  saveSymptomsLog: 'Enregistrer les symptômes',
+  stressReliefShortcut: 'Apaiser le stress (Oasis Calme)',
 };
 
 const ES: Partial<TranslationBundle> = {
@@ -473,6 +533,12 @@ const ES: Partial<TranslationBundle> = {
   historyTitle: 'Mi Historial de Salud',
   clearAllData: 'Borrar Todos los Datos',
   voiceHelpButton: 'Ayuda por Voz Rápida',
+  symptomsSectionTitle: 'Registro de síntomas pre y postmenstruales',
+  timingPms: 'Antes del período (SPM)',
+  timingDuring: 'Durante el período',
+  timingPost: 'Después del período',
+  saveSymptomsLog: 'Guardar síntomas',
+  stressReliefShortcut: 'Reducir estrés en Oasis Calma',
 };
 
 const DE: Partial<TranslationBundle> = {

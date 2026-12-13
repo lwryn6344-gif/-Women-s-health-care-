@@ -14,11 +14,16 @@ export type LanguageCode =
 
 export type ActiveTab = 'cycle' | 'pregnancy' | 'scanner' | 'oasis' | 'history';
 
+export type SymptomTiming = 'pms' | 'during' | 'post';
+
 export interface AppSettings {
   language: LanguageCode;
   lastPeriodDate: string; // YYYY-MM-DD
   cycleLength: number;
   periodDuration: number;
+  symptomTiming: SymptomTiming;
+  selectedSymptoms: string[];
+  symptomNotes: string;
   lmpDate: string; // YYYY-MM-DD
   activeTab: ActiveTab;
   lockEnabled: boolean;
@@ -81,6 +86,9 @@ export function getDefaultSettings(): AppSettings {
     lastPeriodDate: daysAgoIso(12),
     cycleLength: 28,
     periodDuration: 5,
+    symptomTiming: 'pms',
+    selectedSymptoms: [],
+    symptomNotes: '',
     lmpDate: daysAgoIso(98), // ~14 weeks default sample
     activeTab: 'cycle',
     lockEnabled: false,

@@ -192,10 +192,13 @@ export const CalmOasis: React.FC<CalmOasisProps> = ({
             variant="oasis"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col justify-end p-6 text-white">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent flex flex-col justify-end p-6 text-white space-y-2">
             <p className="font-display text-2xl font-semibold">4s · 4s · 4s</p>
-            <p className="mt-1 text-sm text-white/90">
+            <p className="text-sm text-white/90">
               {t.inhale} · {t.hold} · {t.exhale}
+            </p>
+            <p className="text-xs sm:text-sm text-white/85 leading-relaxed pt-1">
+              {t.oasisStressNote}
             </p>
           </div>
         </div>

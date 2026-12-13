@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar, Volume2, VolumeX, BookmarkCheck } from 'lucide-react';
+import { Calendar, Volume2, VolumeX, BookmarkCheck, Wind, Sparkles } from 'lucide-react';
 import type { TranslationBundle } from '../i18n/translations';
 import { getLanguageMeta } from '../i18n/translations';
-import type { LanguageCode } from '../services/storage';
+import type { LanguageCode, SymptomTiming } from '../services/storage';
 import { speakText, stopSpeaking } from '../services/voice';
 
 interface CycleTrackerProps {
@@ -11,16 +11,23 @@ interface CycleTrackerProps {
   lastPeriodDate: string;
   cycleLength: number;
   periodDuration: number;
+  symptomTiming: SymptomTiming;
+  selectedSymptoms: string[];
+  symptomNotes: string;
   onUpdate: (patch: {
     lastPeriodDate?: string;
     cycleLength?: number;
     periodDuration?: number;
+    symptomTiming?: SymptomTiming;
+    selectedSymptoms?: string[];
+    symptomNotes?: string;
   }) => void;
   onSaveToHistory: (payload: {
     title: string;
     summary: string;
     details: string;
   }) => Promise<void>;
+  onOpenStressRelief: () => void;
 }
 
 function addDays(dateStr: string, days: number): Date {
@@ -48,11 +55,16 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
   lastPeriodDate,
   cycleLength,
   periodDuration,
+  symptomTiming,
+  selectedSymptoms,
+  symptomNotes,
   onUpdate,
   onSaveToHistory,
+  onOpenStressRelief,
 }) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+  const [symptomsSaved, setSymptomsSaved] = useState(false);
 
   const meta = getLanguageMeta(language);
 
@@ -147,10 +159,59 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
     setTimeout(() => setJustSaved(false), 2600);
   };
 
+  const symptomOptions: Array<{ id: string; label: string }> = [
+    { id: 'cramps', label: t.symptomCramps },
+    { id: 'fatigue', label: t.symptomFatigue },
+    { id: 'mood', label: t.symptomMood },
+    { id: 'bloating', label: t.symptomBloating },
+    { id: 'headache', label: t.symptomHeadache },
+    { id: 'breast', label: t.symptomBreast },
+    { id: 'backache', label: t.symptomBackache },
+    { id: 'stress', label: t.symptomStress },
+  ];
+
+  const toggleSymptom = (id: string) => {
+    const exists = selectedSymptoms.includes(id);
+    const next = exists
+      ? selectedSymptoms.filter((item) => item !== id)
+      : [...selectedSymptoms, id];
+    onUpdate({ selectedSymptoms: next });
+  };
+
+  const handleSaveSymptoms = async () => {
+    const timingLabel =
+      symptomTiming === 'pms'
+        ? t.timingPms
+        : symptomTiming === 'during'
+        ? t.timingDuring
+        : t.timingPost;
+    const activeLabels = symptomOptions
+      .filter((opt) => selectedSymptoms.includes(opt.id))
+      .map((opt) => opt.label);
+
+    if (activeLabels.length === 0 && !symptomNotes.trim()) {
+      return;
+    }
+
+    await onSaveToHistory({
+      title: `${t.symptomsSectionTitle} · ${timingLabel}`,
+      summary: activeLabels.length > 0 ? activeLabels.join(' · ') : symptomNotes.trim(),
+      details: [
+        `${t.lastPeriodLabel}: ${lastPeriodDate}`,
+        symptomNotes.trim() ? `${t.symptomNotesLabel}: ${symptomNotes.trim()}` : '',
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    });
+    setSymptomsSaved(true);
+    setTimeout(() => setSymptomsSaved(false), 2600);
+  };
+
   const progressPct = Math.round((stats.cycleDay / cycleLength) * 100);
 
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="space-y-6">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       {/* Left: Inputs Card */}
       <div className="lg:col-span-5 bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 space-y-6">
         <div className="flex items-start justify-between gap-4">
@@ -323,5 +384,107 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
         </div>
       </div>
     </section>
+
+    {/* Pre-Menstrual & Post-Menstrual Symptoms Journal */}
+    <section className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-4">
+        <div>
+          <h3 className="font-display text-2xl font-semibold text-stone-900">
+            {t.symptomsSectionTitle}
+          </h3>
+          <p className="mt-1 text-sm text-stone-600 leading-relaxed">
+            {t.symptomsSectionSubtitle}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenStressRelief}
+          className="min-h-[42px] px-4 py-2 rounded-xl bg-[#EBF3F0] text-[#234741] text-xs sm:text-sm font-semibold hover:bg-[#DCEBE4] transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <Wind className="w-4 h-4 text-[#3D7068]" />
+          <span>{t.stressReliefShortcut}</span>
+        </button>
+      </div>
+
+      {/* Phase Toggle: Before (PMS) / During / After Period */}
+      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-stone-100 rounded-xl w-fit">
+        {(
+          [
+            { id: 'pms', label: t.timingPms },
+            { id: 'during', label: t.timingDuring },
+            { id: 'post', label: t.timingPost },
+          ] as Array<{ id: SymptomTiming; label: string }>
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => onUpdate({ symptomTiming: tab.id })}
+            className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              symptomTiming === tab.id
+                ? 'bg-white text-stone-900 shadow-sm'
+                : 'text-stone-600 hover:text-stone-900'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Symptom Quick-Select Buttons */}
+      <div className="flex flex-wrap gap-2">
+        {symptomOptions.map((opt) => {
+          const active = selectedSymptoms.includes(opt.id);
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => toggleSymptom(opt.id)}
+              className={`min-h-[40px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#F3ECEE] border-[#9D4E63] text-[#9D4E63]'
+                  : 'bg-[#FAF9F7] border-stone-200 text-stone-700 hover:border-stone-300'
+              }`}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Free-text Symptom Notes */}
+      <div className="space-y-1.5">
+        <label htmlFor="cycle-symptom-notes" className="block text-sm font-medium text-stone-800">
+          {t.symptomNotesLabel}
+        </label>
+        <textarea
+          id="cycle-symptom-notes"
+          rows={3}
+          value={symptomNotes}
+          onChange={(e) => onUpdate({ symptomNotes: e.target.value })}
+          placeholder={t.symptomNotesPlaceholder}
+          className="w-full rounded-xl border border-stone-300 bg-[#FAF9F7] px-3.5 py-2.5 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-[#9D4E63]/30 focus:border-[#9D4E63]"
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={handleSaveSymptoms}
+          disabled={selectedSymptoms.length === 0 && !symptomNotes.trim()}
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#9D4E63] text-white text-sm font-medium hover:bg-[#873F52] disabled:opacity-45 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <Sparkles className="w-4 h-4" />
+          <span>{t.saveSymptomsLog}</span>
+        </button>
+
+        {symptomsSaved && (
+          <span className="text-sm text-[#3D7068] font-medium" role="status">
+            {t.savedToast}
+          </span>
+        )}
+      </div>
+    </section>
+  </div>
   );
 };

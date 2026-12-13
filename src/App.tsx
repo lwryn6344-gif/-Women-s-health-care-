@@ -351,8 +351,15 @@ export default function App() {
             lastPeriodDate={settings.lastPeriodDate}
             cycleLength={settings.cycleLength}
             periodDuration={settings.periodDuration}
+            symptomTiming={settings.symptomTiming}
+            selectedSymptoms={settings.selectedSymptoms}
+            symptomNotes={settings.symptomNotes}
             onUpdate={(patch) => updateSettings(patch)}
             onSaveToHistory={handleSaveCycleToHistory}
+            onOpenStressRelief={() => {
+              updateSettings({ activeTab: 'oasis' });
+              setOasisAutoStartSignal((n) => n + 1);
+            }}
           />
         )}
 
