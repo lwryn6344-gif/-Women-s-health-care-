@@ -33,6 +33,7 @@ export interface TranslationBundle {
   lockScreenButton: string;
   navCycle: string;
   navPregnancy: string;
+  navNutrition: string;
   navScanner: string;
   navOasis: string;
   navHistory: string;
@@ -158,6 +159,113 @@ export interface TranslationBundle {
   saveSymptomsLog: string;
   stressReliefShortcut: string;
   oasisStressNote: string;
+  stepWord: string;
+  step1Title: string;
+  step2Title: string;
+  step3Title: string;
+  nextButton: string;
+  prevButton: string;
+  symLethargy: string;
+  symHeadache: string;
+  symPeriodPain: string;
+  symAbdominalPain: string;
+  symNausea: string;
+  symDizziness: string;
+  symOtherButton: string;
+  symOtherPlaceholder: string;
+  durationLabel: string;
+  durToday: string;
+  durDays: string;
+  durWeek: string;
+  severityLabel: string;
+  sevMild: string;
+  sevModerate: string;
+  sevSevere: string;
+  medicationsLabel: string;
+  medicationsPlaceholder: string;
+  optionalPhotoLabel: string;
+  stepValidationError: string;
+  cardCausesTitle: string;
+  cardRemediesTitle: string;
+  cardDoctorTitle: string;
+  showDetails: string;
+  hideDetails: string;
+  selectedSymptomsLabel: string;
+  newCheckButton: string;
+  medicalReasonTitle: string;
+  reasonCramps: string;
+  reasonFatigue: string;
+  reasonMood: string;
+  reasonBloating: string;
+  reasonHeadache: string;
+  reasonBreast: string;
+  reasonBackache: string;
+  reasonStress: string;
+  reasonDefaultPms: string;
+  reasonDefaultPost: string;
+  delaySectionTitle: string;
+  delayDaysNotice: string;
+  delayCausesTitle: string;
+  delayCausesBody: string;
+  delaySymptomsTitle: string;
+  delaySymptomsBody: string;
+  delayDoctorTitle: string;
+  delayDoctorBody: string;
+  pregSymptomsTitle: string;
+  pregTrimester1Symptoms: string;
+  pregTrimester2Symptoms: string;
+  pregTrimester3Symptoms: string;
+  pregDoctorTitle: string;
+  pregDoctorBody: string;
+  pregDayCounterLabel: string;
+  pregNutritionTitle: string;
+  pregNutritionBody1: string;
+  pregNutritionBody2: string;
+  pregNutritionBody3: string;
+  pregWahamTitle: string;
+  pregWahamBody: string;
+  cycleNutritionTitle: string;
+  cyclePhaseTipMenstrual: string;
+  cyclePhaseTipFollicular: string;
+  cyclePhaseTipOvulation: string;
+  cyclePhaseTipLuteal: string;
+  askMedicalDirectButton: string;
+  askMedicalDirectLoading: string;
+  askMedicalDirectHint: string;
+  cycleQuestionMicButton: string;
+  scannerModeDirect: string;
+  scannerModeSteps: string;
+  directTopicLabel: string;
+  topicCycle: string;
+  topicPregnancy: string;
+  topicLab: string;
+  directQuestionPlaceholder: string;
+  recordVoiceStart: string;
+  recordVoiceStop: string;
+  voiceRecordedReady: string;
+  removeVoice: string;
+  micPermissionError: string;
+  takeCameraPhoto: string;
+  chooseGalleryPhoto: string;
+  pregDirectQuestionTitle: string;
+  pregDirectQuestionHint: string;
+  pregDirectQuestionPlaceholder: string;
+  nutritionTitle: string;
+  nutritionSubtitle: string;
+  nutritionModeCycle: string;
+  nutritionModePregnancy: string;
+  nutritionEatTitle: string;
+  nutritionAvoidTitle: string;
+  nutritionCycleEatMenstrual: string;
+  nutritionCycleLimitMenstrual: string;
+  nutritionCycleEatPms: string;
+  nutritionCycleLimitPms: string;
+  nutritionCycleEatPost: string;
+  nutritionCycleLimitPost: string;
+  nutritionPregAvoidBody: string;
+  nutritionSaveLog: string;
+  nutritionAskTitle: string;
+  nutritionAskPlaceholder: string;
 }
 
 const EN: TranslationBundle = {
@@ -171,6 +279,7 @@ const EN: TranslationBundle = {
   lockScreenButton: 'Privacy Lock',
   navCycle: 'Cycle',
   navPregnancy: 'Pregnancy',
+  navNutrition: 'Nutrition',
   navScanner: 'Lab & Meds',
   navOasis: 'Calm Oasis',
   navHistory: 'My History',
@@ -296,6 +405,113 @@ const EN: TranslationBundle = {
   saveSymptomsLog: 'Save Symptoms to History',
   stressReliefShortcut: 'Ease Stress in Calm Oasis',
   oasisStressNote: 'Slow, rhythmic 4-4-4 breathing signals safety to your nervous system, lowering cortisol and easing physical tension in under two minutes.',
+  stepWord: 'Step',
+  step1Title: 'Main Symptoms',
+  step2Title: 'Duration & Severity',
+  step3Title: 'Notes & Optional Photo',
+  nextButton: 'Next',
+  prevButton: 'Previous',
+  symLethargy: 'Fatigue & Lethargy',
+  symHeadache: 'Headache',
+  symPeriodPain: 'Period Pain',
+  symAbdominalPain: 'Abdominal Pain',
+  symNausea: 'Nausea',
+  symDizziness: 'Dizziness',
+  symOtherButton: 'Other Symptoms',
+  symOtherPlaceholder: 'Describe any other symptom in your own words...',
+  durationLabel: 'How long has this lasted?',
+  durToday: 'Since today',
+  durDays: 'A few days',
+  durWeek: 'Over a week',
+  severityLabel: 'How strong is it?',
+  sevMild: 'Mild',
+  sevModerate: 'Moderate',
+  sevSevere: 'Severe',
+  medicationsLabel: 'Current Medications or Vitamins (Optional)',
+  medicationsPlaceholder: 'Example: Iron supplement, Ibuprofen, Prenatal vitamin...',
+  optionalPhotoLabel: 'Optional: Lab Test, Report, or Medication Photo',
+  stepValidationError: 'Please select or write at least one symptom, note, or upload a photo.',
+  cardCausesTitle: 'Why Does This Happen? (Possible Causes)',
+  cardRemediesTitle: 'Relief & Home Care Tips',
+  cardDoctorTitle: 'When to Consult a Doctor?',
+  showDetails: 'Show Details',
+  hideDetails: 'Hide Details',
+  selectedSymptomsLabel: 'Symptoms',
+  newCheckButton: 'New Check',
+  medicalReasonTitle: 'Medical & Physiological Reason',
+  reasonCramps: 'Before and during your period, the uterine lining releases natural hormone-like compounds called prostaglandins. Prostaglandins trigger smooth muscle contractions in the uterus to shed its lining, temporarily reducing blood flow and oxygen to the muscle—which causes lower abdominal cramping and can also stimulate nearby bowel muscles.',
+  reasonFatigue: 'A rapid drop in estrogen and progesterone just before menstruation—combined with potential iron loss during bleeding and shifts in sleep architecture—lowers cellular energy and causes physical fatigue.',
+  reasonMood: 'Declining estrogen before your period temporarily reduces brain serotonin (a key mood-stabilizing neurotransmitter), while progesterone fluctuations affect calming GABA receptors, leading to heightened sensitivity or mood swings.',
+  reasonBloating: 'Progesterone slows intestinal motility before menstruation, while estrogen shifts increase kidney sodium and water retention—resulting in a feeling of fullness, gas, or mild abdominal swelling.',
+  reasonHeadache: 'Hormonal headaches (menstrual migraines) are commonly triggered by the sharp natural drop in estrogen right before your period begins, which affects blood vessel dilation and pain signaling in the brain.',
+  reasonBreast: 'Rising progesterone in the second half of the cycle causes mammary ducts and lobules to swell slightly and retain fluid, creating temporary fullness or tenderness that eases once bleeding begins.',
+  reasonBackache: 'Uterine contractions driven by prostaglandins radiate along shared pelvic nerve pathways to the lower lumbar spine and pelvic ligaments, causing dull lower back discomfort.',
+  reasonStress: 'Progesterone withdrawal in the late luteal phase lowers calming neurosteroid (allopregnanolone) support on GABA receptors, making the nervous system react more strongly to everyday stress.',
+  reasonDefaultPms: 'In the days before menstruation, progesterone and estrogen drop sharply while prostaglandins rise—explaining lower belly discomfort, bloating, tenderness, and mood sensitivity.',
+  reasonDefaultPost: 'After menstruation ends, estrogen gradually rises to rebuild the uterine lining; mild lingering fatigue or dryness can reflect recent blood/iron loss or normal hormonal rebalancing.',
+  delaySectionTitle: 'Delayed Period: Medical Reasons & When to See a Doctor',
+  delayDaysNotice: 'Based on your entered date, your period is {days} days past your {cycle}-day cycle.',
+  delayCausesTitle: 'Why Does a Period Get Delayed?',
+  delayCausesBody: 'A delay happens when ovulation shifts later than usual or is temporarily paused. Common medical causes include early pregnancy, high psychological stress (cortisol suppressing GnRH/ovulation), thyroid imbalances, polycystic ovary syndrome (PCOS), sudden weight or sleep shifts, or breastfeeding/prolactin.',
+  delaySymptomsTitle: 'Common Delay Symptoms',
+  delaySymptomsBody: 'You may feel mild pelvic heaviness, breast tenderness, bloating, or light cramping without bleeding due to prolonged progesterone exposure before flow begins.',
+  delayDoctorTitle: 'Does It Need a Doctor Visit?',
+  delayDoctorBody: 'A 2 to 7 day variation can be normal. Consult a doctor if your period is more than 7–10 days late (take a pregnancy test first), if you miss 2–3 cycles, or immediately if delay comes with severe one-sided pain, fever, dizziness, or unusual bleeding.',
+  pregSymptomsTitle: 'Expected Symptoms & Medical Reason',
+  pregTrimester1Symptoms: 'Weeks 1–13: Rising hCG and progesterone commonly cause morning nausea, fatigue, frequent urination, and breast fullness as blood flow increases and digestion slows.',
+  pregTrimester2Symptoms: 'Weeks 14–27: Rapid uterine expansion stretches pelvic round ligaments (brief side twinges), while higher blood volume can cause mild nasal congestion or occasional dizziness.',
+  pregTrimester3Symptoms: 'Weeks 28–40: The baby’s weight presses on the bladder, stomach, and lower back—causing heartburn, pelvic heaviness, ankle swelling, and mild irregular Braxton Hicks tightenings.',
+  pregDoctorTitle: 'When to Contact Your Doctor Immediately',
+  pregDoctorBody: 'Seek prompt medical care for any vaginal bleeding, severe or persistent abdominal pain, inability to keep fluids down, fever, severe headache with blurred vision or sudden face/hand swelling, leaking amniotic fluid, or noticeably reduced baby movements in the 3rd trimester.',
+  pregDayCounterLabel: 'Day {day} of 280',
+  pregNutritionTitle: 'Nutrition, Health & Morning Sickness Care',
+  pregNutritionBody1: 'Trimester 1 Nutrition & Health: Prioritize folic acid (leafy greens, lentils, prescribed folate), Vitamin B6, small protein-rich snacks, and 8–10 cups of water daily. Avoid unpasteurized dairy, raw fish, and excess caffeine.',
+  pregNutritionBody2: 'Trimester 2 Nutrition & Health: Focus on iron-rich foods (lean meat, spinach, dates, lentils paired with Vitamin C for absorption), calcium (yogurt, milk, sesame), dietary fiber for digestion, and 20–30 minutes of gentle walking.',
+  pregNutritionBody3: 'Trimester 3 Nutrition & Health: Choose small frequent meals to prevent heartburn, include omega-3 (cooked salmon, walnuts) and calcium/protein for baby’s growth, rest on your left side, and stay steadily hydrated.',
+  pregWahamTitle: 'Morning Sickness & Cravings (Or No Morning Sickness)',
+  pregWahamBody: 'To ease nausea or food aversions: eat a couple of dry crackers before getting out of bed, have 5–6 small bland meals instead of large ones, sip ginger or lemon water between meals, and favor cool foods with milder aromas. If you have little or no morning sickness, that is also completely normal in many healthy pregnancies—rely on your scheduled checkups.',
+  cycleNutritionTitle: 'Health & Nutrition Tips for Today’s Cycle Phase',
+  cyclePhaseTipMenstrual: 'Menstrual Days: Replenish lost iron with lean protein, spinach, lentils, or beets paired with Vitamin C (citrus/bell pepper). Warm herbal teas (chamomile, ginger, cinnamon), a warm heating pad, and steady hydration ease uterine cramps.',
+  cyclePhaseTipFollicular: 'Follicular Days: Rising estrogen boosts energy—focus on balanced protein, colorful vegetables, fermented foods, and light-to-moderate exercise to support healthy follicle maturation and mood.',
+  cyclePhaseTipOvulation: 'Ovulation Days: Support egg quality and comfort with zinc and antioxidants (pumpkin seeds, nuts, berries, leafy greens), plenty of water, and gentle pelvic stretches if you notice mild ovulation twinges.',
+  cyclePhaseTipLuteal: 'Pre-Period (Luteal) Days: Magnesium (almonds, dark chocolate, bananas), Vitamin B6, and complex carbs stabilize serotonin and ease PMS bloating/cramps. Reduce excess salt and caffeine, and prioritize 7–8 hours of sleep.',
+  askMedicalDirectButton: 'Get Direct Medical Answer',
+  askMedicalDirectLoading: 'Preparing medical answer...',
+  askMedicalDirectHint: 'Type or speak ANY symptom or question about before, during, or after your period for a direct medical explanation.',
+  cycleQuestionMicButton: 'Speak Question',
+  scannerModeDirect: 'Direct Medical Question, Photo & Voice',
+  scannerModeSteps: '3-Step Symptom Check',
+  directTopicLabel: 'Topic of Question',
+  topicCycle: 'Menstrual Cycle',
+  topicPregnancy: 'Pregnancy',
+  topicLab: 'Lab Report / Meds',
+  directQuestionPlaceholder: 'Ask any medical question about period symptoms, pregnancy symptoms, morning sickness, or a lab result...',
+  recordVoiceStart: 'Record Voice Note',
+  recordVoiceStop: 'Stop Recording ({sec}s)',
+  voiceRecordedReady: 'Voice recording attached ({sec}s)',
+  removeVoice: 'Remove Voice',
+  micPermissionError: 'Microphone permission was denied or unavailable. Please type your question below.',
+  takeCameraPhoto: 'Take Photo (Camera)',
+  chooseGalleryPhoto: 'Choose Image from Device',
+  pregDirectQuestionTitle: 'Direct Medical Question for Pregnancy Symptoms',
+  pregDirectQuestionHint: 'Type or speak any pregnancy symptom or worry (pain, nausea, swelling, movement) for a direct, clear medical answer.',
+  pregDirectQuestionPlaceholder: 'Example: Why do I have lower belly tightness this week? Or sudden dizziness?',
+  nutritionTitle: 'Nutrition & Healthy Eating Guide',
+  nutritionSubtitle: 'Practical offline nutrition advice for every phase of your menstrual cycle and each trimester of pregnancy.',
+  nutritionModeCycle: 'During Menstrual Cycle',
+  nutritionModePregnancy: 'During Pregnancy',
+  nutritionEatTitle: 'Recommended Foods & Drinks',
+  nutritionAvoidTitle: 'Foods to Limit or Avoid',
+  nutritionCycleEatMenstrual: 'Iron-rich foods (lentils, spinach, lean red meat, dates) paired with Vitamin C (lemon, orange, bell pepper) to boost absorption; plus warm chamomile, ginger, or cinnamon drinks and plenty of water.',
+  nutritionCycleLimitMenstrual: 'Limit excess coffee/caffeine (which narrows blood vessels and can heighten cramps), very salty snacks, and heavy fried foods that worsen bloating.',
+  nutritionCycleEatPms: 'Magnesium and Vitamin B6 sources (almonds, bananas, oats, chickpeas, dark chocolate, salmon/walnuts) plus complex whole grains to stabilize mood and reduce cramps.',
+  nutritionCycleLimitPms: 'Cut back on salty processed foods, sugary sodas, and excess caffeine to prevent water retention, breast tenderness, and mood dips.',
+  nutritionCycleEatPost: 'Fresh leafy greens, eggs, poultry or legumes, berries, pumpkin seeds (zinc), and balanced fluids to rebuild energy, iron stores, and prepare for ovulation.',
+  nutritionCycleLimitPost: 'Avoid skipping meals or relying on ultra-processed sweets that spike and crash blood sugar and energy.',
+  nutritionPregAvoidBody: 'Avoid raw or undercooked meat, fish, and eggs; unpasteurized milk or soft cheeses; high-mercury fish (shark, king mackerel); unwashed produce; and keep caffeine under 200 mg/day (about 1 small cup).',
+  nutritionSaveLog: 'Save Nutrition Guide to History',
+  nutritionAskTitle: 'Ask Any Nutrition Question (Cycle or Pregnancy)',
+  nutritionAskPlaceholder: 'Example: What foods raise hemoglobin in pregnancy? Or are warm herbs safe during my period?',
 };
 
 const AR: TranslationBundle = {
@@ -309,6 +525,7 @@ const AR: TranslationBundle = {
   lockScreenButton: 'قفل الخصوصية',
   navCycle: 'الدورة',
   navPregnancy: 'الحمل',
+  navNutrition: 'التغذية',
   navScanner: 'التحاليل والأدوية',
   navOasis: 'واحة الهدوء',
   navHistory: 'سجل متابعتي',
@@ -434,6 +651,113 @@ const AR: TranslationBundle = {
   saveSymptomsLog: 'حفظ الأعراض في سجل متابعتي',
   stressReliefShortcut: 'تقليل الضغط النفسي (واحة الهدوء)',
   oasisStressNote: 'التنفس المنتظم (٤-٤-٤) يرسل إشارة أمان للجهاز العصبي، مما يهدئ القلق ويخفف التوتر النفسي والجسدي خلال دقائق.',
+  stepWord: 'الخطوة',
+  step1Title: 'الأعراض الرئيسية',
+  step2Title: 'المدة والشدة',
+  step3Title: 'ملاحظات وصورة اختيارية',
+  nextButton: 'التالي',
+  prevButton: 'السابق',
+  symLethargy: 'تعب وخمول',
+  symHeadache: 'صداع',
+  symPeriodPain: 'ألم الدورة',
+  symAbdominalPain: 'ألم بطن',
+  symNausea: 'غثيان',
+  symDizziness: 'دوخة',
+  symOtherButton: 'أعراض أخرى',
+  symOtherPlaceholder: 'اكتبي أي أعراض أخرى تشعرين بها بكلماتكِ...',
+  durationLabel: 'منذ متى بدأت الأعراض؟',
+  durToday: 'منذ اليوم',
+  durDays: 'منذ أيام',
+  durWeek: 'أكثر من أسبوع',
+  severityLabel: 'ما درجة الشدة؟',
+  sevMild: 'خفيف',
+  sevModerate: 'متوسط',
+  sevSevere: 'شديد',
+  medicationsLabel: 'الأدوية أو الفيتامينات الحالية (اختياري)',
+  medicationsPlaceholder: 'مثال: مكمل حديد، مسكن ألم، فيتامينات الحمل...',
+  optionalPhotoLabel: 'اختياري: صورة تحليل، تقرير طبي، أو علبة دواء',
+  stepValidationError: 'يرجى اختيار عرض واحد على الأقل، أو كتابة ملاحظة، أو إرفاق صورة.',
+  cardCausesTitle: 'لماذا يحدث هذا؟ (الأسباب المحتملة)',
+  cardRemediesTitle: 'طرق التخفيف والعلاج المنزلي',
+  cardDoctorTitle: 'متى يجب استشارة الطبيب؟',
+  showDetails: 'عرض التفاصيل',
+  hideDetails: 'إخفاء التفاصيل',
+  selectedSymptomsLabel: 'الأعراض المسجلة',
+  newCheckButton: 'فحص جديد',
+  medicalReasonTitle: 'التفسير الطبي الدقيق لهذه الأعراض',
+  reasonCramps: 'قبل الدورة وأثناءها تفرز بطانة الرحم مواد طبيعية تُسمى «البروستاغلاندينات» (Prostaglandins)، وهي المسؤولة عن انقباض عضلات الرحم لتهيئته لنزول البطانة؛ مما يقلل تدفق الدم مؤقتاً فيسبب تقلصات أسفل البطن، كما قد يؤثر على حركة الأمعاء المجاورة فيسبب مغصاً أو اضطراباً بسيطاً.',
+  reasonFatigue: 'الانخفاض السريع في هرمونَي الإستروجين والبروجستيرون قبل نزول الدورة—إلى جانب فقدان جزء من الحديد مع الدم وتغيّر جودة النوم العميق—يقلل مستوى النشاط ويسبب التعب والخمول.',
+  reasonMood: 'هبوط هرمون الإستروجين قبل الدورة يقلل مؤقتاً من مستوى «السيروتونين» (ناقل عصبي مسؤول عن استقرار المزاج)، بينما يؤثر تذبذب البروجستيرون على مستقبلات الهدوء في الدماغ، مما يفسر تقلب المزاج والحساسية العاطفية.',
+  reasonBloating: 'ارتفاع البروجستيرون في النصف الثاني من الدورة يبطئ حركة الأمعاء، كما تؤدي التغيرات الهرمونية إلى احتباس السوائل والأملاح مؤقتاً، فتشعرين بالامتلاء أو الانتفاخ في البطن.',
+  reasonHeadache: 'الصداع قبل أو أثناء الدورة (الصداع الهرموني) ينتج غالباً عن الهبوط المفاجئ في هرمون الإستروجين، مما يؤثر على توسع الأوعية الدموية في الرأس وحساسية مراكز الألم.',
+  reasonBreast: 'تأثير البروجستيرون والإستروجين في النصف الثاني من الدورة يسبب تمدداً بسيطاً في القنوات اللبنية واحتباساً خفيفاً للسوائل في أنسجة الثدي، ويزول تدريجياً بعد بدء النزيف.',
+  reasonBackache: 'انقباضات الرحم الناتجة عن البروستاغلاندينات تنتقل عبر شبكة الأعصاب الحوضية المشتركة مع أسفل الظهر، مما يسبب ألماً ممتداً في منطقة الفقرات القطنية والحوض.',
+  reasonStress: 'انخفاض البروجستيرون قبيل الدورة يقلل من دعم مستقبلات التهدئة العصبية (GABA)، فيصبح الجهاز العصبي أكثر حساسية للضغط النفسي والتوتر اليومي.',
+  reasonDefaultPms: 'في الأيام التي تسبق الدورة ينخفض الإستروجين والبروجستيرون وترتفع البروستاغلاندينات، وهذا التبدل الهرموني يفسر ألم أسفل البطن والانتفاخ وتقلبات المزاج وتوتر الأعصاب.',
+  reasonDefaultPost: 'بعد انتهاء الدورة يبدأ الإستروجين بالارتفاع تدريجياً لبناء البطانة من جديد؛ وإذا استمر تعب بسيط أو دوخة خفيفة فقد يعود ذلك لنقص الحديد والسوائل بعد الحيض أو لحاجة الجسم للتعافي.',
+  delaySectionTitle: 'تأخر الدورة الشهرية: الأسباب الطبية ومتى تراجعين الطبيب؟',
+  delayDaysNotice: 'حسب التاريخ المدخل، دورتكِ متأخرة بمقدار {days} يوماً عن طول الدورة المعتاد ({cycle} يوماً).',
+  delayCausesTitle: 'لماذا تتأخر الدورة الشهرية؟',
+  delayCausesBody: 'تتأخر الدورة عندما يتأخر التبويض أو يتوقف مؤقتاً. من أبرز الأسباب الطبية: حدوث حمل، الضغط النفسي الشديد (هرمون الكورتيزول يؤخر إشارة التبويض من الدماغ)، اضطراب الغدة الدرقية، تكيس المبايض (PCOS)، تغير الوزن أو السهر المفاجئ، الرضاعة الطبيعية (ارتفاع هرمون الحليب)، أو فقر الدم.',
+  delaySymptomsTitle: 'أعراض تأخر الدورة الشائعة',
+  delaySymptomsBody: 'قد تشعرين بثقل أسفل البطن، ألم أو حساسية في الثدي، انتفاخ، أو تقلصات خفيفة دون نزول دم بسبب بقاء تأثير هرمون البروجستيرون لفترة أطول.',
+  delayDoctorTitle: 'هل يحتاج الأمر مراجعة الطبيب؟',
+  delayDoctorBody: 'تأخر ٢ إلى ٧ أيام قد يكون طبيعياً أحياناً. يُنصح بمراجعة الطبيبة إذا تأخرت الدورة أكثر من ٧–١٠ أيام (مع إجراء اختبار حمل منزلي أولاً)، أو عند انقطاعها لدورتين متتاليتين، أو فوراً إذا رافق التأخر ألم شديد في جانب واحد، دوخة شديدة، حرارة، أو نزيف غير معتاد.',
+  pregSymptomsTitle: 'أعراض هذه المرحلة وتفسيرها الطبي',
+  pregTrimester1Symptoms: 'الأسابيع ١–١٣ (الثلث الأول): ارتفاع هرمون الحمل (hCG) والبروجستيرون يبطئ الهضم ويزيد تدفق الدم، مما يسبب الغثيان الصباحي، الخمول، كثرة التبول، وثقل الثدي.',
+  pregTrimester2Symptoms: 'الأسابيع ١٤–٢٧ (الثلث الثاني): تمدد الرحم السريع يشد الأربطة الداعمة (وخز عابر في جانبي البطن)، وزيادة حجم الدم قد تسبب دوخة خفيفة إذا لم تشربي ماءً كافياً.',
+  pregTrimester3Symptoms: 'الأسابيع ٢٨–٤٠ (الثلث الثالث): ضغط الجنين على الحوض والمعدة يفسر الحموضة، ألم أسفل الظهر، ثقل الحوض، وتقلصات تدريب خفيفة غير منتظمة (براكستون هيكس).',
+  pregDoctorTitle: 'متى يجب مراجعة الطبيبة فوراً أثناء الحمل؟',
+  pregDoctorBody: 'تواصلي مع طبيبتكِ فوراً عند حدوث أي نزيف مهبلي، ألم بطن حاد أو مستمر، قيء متكرر يمنع شرب السوائل، ارتفاع حرارة، صداع شديد مع زغللة نظر أو تورم مفاجئ بالوجه واليدين، نزول ماء الجنين، أو ضعف واضح في حركة الجنين بالثلث الثالث.',
+  pregDayCounterLabel: 'اليوم {day} من ٢٨٠ يوماً',
+  pregNutritionTitle: 'نصائح التغذية والصحة والوحام في هذه المرحلة',
+  pregNutritionBody1: 'تغذية وصحة الثلث الأول: ركّزي على حمض الفوليك (السبانخ، العدس، والمكمل الموصوف)، وفيتامين B6، ووجبات خفيفة متكررة غنية بالبروتين مع ٨–١٠ أكواب ماء يومياً، وتجنّبي الأطعمة النيئة والأجبان غير المبسترة والإفراط في الكافيين.',
+  pregNutritionBody2: 'تغذية وصحة الثلث الثاني: ادعمي دمكِ وعظامكِ بالأطعمة الغنية بالحديد (اللحوم الخالية من الدهون، السبانخ، العدس والتمر مع عصير ليمون أو برتقال لرفع الامتصاص) والكالسيوم (اللبن، الحليب، السمسم) والألياف لتجنب الإمساك، مع مشي لطيف ٢٠ دقيقة.',
+  pregNutritionBody3: 'تغذية وصحة الثلث الثالث: تناولي وجبات صغيرة وخفيفة لتقليل الحموضة وضغط المعدة، واهتمي بأحماض أوميغا ٣ (الجوز والأسماك المطهوة الآمنة) والبروتين لنمو الجنين، مع النوم على الجانب الأيسر ورفع القدمين عند الجلوس.',
+  pregWahamTitle: 'التعامل مع الوحام والغثيان (أو غياب الوحام)',
+  pregWahamBody: 'لتخفيف الوحام والغثيان: تناولي قطعة بسكويت مملح أو توست جاف قبل النهوض من السرير، قسّمي طعامكِ إلى ٥–٦ وجبات صغيرة باردة أو دافئة قليلة الروائح، اشربي السوائل بين الوجبات وليس معها (مثل ماء بالليمون أو الزنجبيل الخفيف)، وتجنبي المقليات. أما إذا غاب الوحام أو كان خفيفاً فهذا طبيعي تماماً لدى كثيرات ما دامت فحوصات الحمل مطمئنة.',
+  cycleNutritionTitle: 'نصائح صحية وتغذوية لأيام دورتكِ الحالية',
+  cyclePhaseTipMenstrual: 'أيام الحيض: عوّضي الحديد المفقود باللحوم الخالية من الدهون أو العدس والسبانخ مع فيتامين C (كالليمون والبرتقال)، واشربي مشروبات دافئة مهدئة (بابونج، يانسون، زنجبيل خفيف) مع وضع كمادة دافئة على أسفل البطن وشرب ماء كافٍ لتقليل التقلصات.',
+  cyclePhaseTipFollicular: 'ما بعد الحيض (المرحلة الجريبية): مع ارتفاع الإستروجين تتحسن طاقتكِ؛ ركّزي على البروتين الصحي، الخضروات الورقية، والحبوب الكاملة، والرياضة المعتدلة لدعم تجدد الطاقة وبناء البطانة.',
+  cyclePhaseTipOvulation: 'أيام التبويض: اشربي الكثير من الماء واهتمي بالأطعمة الغنية بالزنك ومضادات الأكسدة (بذور اليقطين، المكسرات، التوت، الخضروات)، مع تمارين إطالة لطيفة إذا شعرتِ بوخز تبويض خفيف.',
+  cyclePhaseTipLuteal: 'أيام ما قبل الدورة (الأصفرية): أكثري من المغنيسيوم (اللوز، الموز، الشوكولاتة الداكنة) وفيتامين B6 والكربوهيدرات المعقدة لتهدئة التوتر وتقليل التقلصات، وقللي الملح والكافيين والسكريات لتخفيف احتباس السوائل والانتفاخ.',
+  askMedicalDirectButton: 'احصلي على رد طبي مباشر',
+  askMedicalDirectLoading: 'جارٍ إعداد الرد الطبي الدقيق...',
+  askMedicalDirectHint: 'اكتبي أو تحدثي بأي سؤال أو عرض (قبل الدورة أو أثناءها أو بعدها) لتحصلي على تفسير طبي مباشر ومفصل.',
+  cycleQuestionMicButton: 'تحدثي بالسؤال',
+  scannerModeDirect: 'السؤال الطبي المباشر وصورة التحليل والصوت',
+  scannerModeSteps: 'فحص الأعراض (٣ خطوات)',
+  directTopicLabel: 'اختاري موضوع السؤال',
+  topicCycle: 'أعراض الدورة الشهرية',
+  topicPregnancy: 'أعراض الحمل',
+  topicLab: 'تحليل أو دواء',
+  directQuestionPlaceholder: 'اكتبي سؤالكِ الطبي مباشرة عن أي أعراض للدورة الشهرية أو الحمل أو الوحام أو نتيجة تحليل...',
+  recordVoiceStart: 'تسجيل رسالة صوتية',
+  recordVoiceStop: 'إيقاف التسجيل ({sec} ث)',
+  voiceRecordedReady: 'تم إرفاق التسجيل الصوتي ({sec} ث)',
+  removeVoice: 'حذف الصوت',
+  micPermissionError: 'تعذر الوصول للميكروفون أو تم رفض الإذن. يمكنكِ كتابة سؤالكِ مباشرة في الخانة.',
+  takeCameraPhoto: 'التقاط صورة بالكاميرا',
+  chooseGalleryPhoto: 'رفع صورة من الجهاز',
+  pregDirectQuestionTitle: 'خانة السؤال الطبي المباشر لأعراض الحمل',
+  pregDirectQuestionHint: 'اكتبي أو تحدثي بأي سؤال عن أعراض الحمل أو الوحام أو الآلام لتحصلي على رد طبي مباشر ومفهوم.',
+  pregDirectQuestionPlaceholder: 'مثال: ليش أحس بشد أسفل البطن في هذا الأسبوع؟ أو ما سبب الدوخة والغثيان؟',
+  nutritionTitle: 'دليل التغذية الصحية للدورة والحمل',
+  nutritionSubtitle: 'نصائح تغذية عملية ومفيدة في كل أيام الدورة الشهرية وخلال مراحل الحمل والوحام، تعمل بدون إنترنت.',
+  nutritionModeCycle: 'تغذية أيام الدورة الشهرية',
+  nutritionModePregnancy: 'تغذية أيام الحمل والوحام',
+  nutritionEatTitle: 'أطعمة ومشروبات يُنصح بها',
+  nutritionAvoidTitle: 'أطعمة يُفضّل تقليلها أو تجنبها',
+  nutritionCycleEatMenstrual: 'الأطعمة الغنية بالحديد (العدس، السبانخ، اللحم الأحمر الخالي من الدهن، التمر والكبدة المطهوة جيداً) مع مصدر فيتامين C (كعصير الليمون أو البرتقال والفلفل الحلو) لرفع الامتصاص، مع مشروبات دافئة (بابونج، يانسون، زنجبيل أو قرفة خفيفة) وشرب ٨ أكواب ماء.',
+  nutritionCycleLimitMenstrual: 'قللي من القهوة والشاي الثقيل ومشروبات الطاقة (لأن الكافيين يزيد انقباض الأوعية والتقلصات)، وكذلك الأطعمة المالحة والمقلية التي تزيد الانتفاخ وثقل البطن.',
+  nutritionCycleEatPms: 'أكثري من المغنيسيوم وفيتامين B6 (الموز، اللوز، الجوز، الشوفان، الحمص، الشوكولاتة الداكنة) والحبوب الكاملة لتهدئة التوتر وتخفيف ألم الثدي وتقلبات المزاج.',
+  nutritionCycleLimitPms: 'تجنبي الإفراط في الملح والمخللات والحلويات المصنعة والسكريات السريعة لأنها تزيد احتباس السوائل والتورم وتقلّب المزاج قبل الدورة.',
+  nutritionCycleEatPost: 'الخضروات الورقية الطازجة، البيض، البقوليات، الأسماك أو الدجاج، التوت وبذور اليقطين (الزنك) لإعادة بناء مخزون الحديد والطاقة ودعم التبويض.',
+  nutritionCycleLimitPost: 'تجنبي تفويت الوجبات أو الاعتماد على السكريات السريعة التي تسبب هبوط الطاقة والدوخة.',
+  nutritionPregAvoidBody: 'تجنّبي تماماً اللحوم أو الأسماك أو البيض النيء وغير المطهو جيداً، الحليب والأجبان غير المبسترة، الأسماك عالية الزئبق، الخضار غير المغسولة جيداً، والإفراط في الكافيين (لا يتجاوز كوباً صغيراً يومياً) والمشروبات الغازية.',
+  nutritionSaveLog: 'حفظ خطة التغذية في سجل متابعتي',
+  nutritionAskTitle: 'اسألي عن أي طعام أو تغذية أثناء الدورة أو الحمل',
+  nutritionAskPlaceholder: 'مثال: شنو الأكل اللي يرفع الدم بالحمل؟ أو هل شرب الدارسين والنعناع مفيد أيام الدورة؟',
 };
 
 const FR: Partial<TranslationBundle> = {
@@ -444,6 +768,7 @@ const FR: Partial<TranslationBundle> = {
   lockScreenButton: 'Verrouillage',
   navCycle: 'Cycle',
   navPregnancy: 'Grossesse',
+  navNutrition: 'Nutrition',
   navScanner: 'Analyses & Méd.',
   navOasis: 'Oasis Calme',
   navHistory: 'Mon Historique',
@@ -498,6 +823,7 @@ const ES: Partial<TranslationBundle> = {
   lockScreenButton: 'Bloqueo',
   navCycle: 'Ciclo',
   navPregnancy: 'Embarazo',
+  navNutrition: 'Nutrición',
   navScanner: 'Análisis y Med.',
   navOasis: 'Oasis Calma',
   navHistory: 'Mi Historial',
@@ -546,6 +872,7 @@ const DE: Partial<TranslationBundle> = {
   privacyBanner: '100% Lokal & Privat — Alle Gesundheitsdaten bleiben ausschließlich auf diesem Gerät und werden nicht auf externen Servern gespeichert.',
   navCycle: 'Zyklus',
   navPregnancy: 'Schwangerschaft',
+  navNutrition: 'Ernährung',
   navScanner: 'Befunde & Med.',
   navOasis: 'Ruhe-Oase',
   navHistory: 'Mein Verlauf',
@@ -567,6 +894,7 @@ const TR: Partial<TranslationBundle> = {
   privacyBanner: '%100 Yerel Gizlilik — Tüm sağlık verileriniz yalnızca bu cihazda saklanır, asla harici sunuculara kaydedilmez.',
   navCycle: 'Döngü',
   navPregnancy: 'Gebelik',
+  navNutrition: 'Beslenme',
   navScanner: 'Tahlil & İlaç',
   navOasis: 'Sakin Vaha',
   navHistory: 'Geçmişim',
@@ -588,6 +916,7 @@ const HI: Partial<TranslationBundle> = {
   privacyBanner: '100% निजी और लोकल — आपका सभी स्वास्थ्य डेटा केवल आपके डिवाइस में सुरक्षित रहता है, किसी बाहरी सर्वर पर नहीं भेजा जाता।',
   navCycle: 'मासिक चक्र',
   navPregnancy: 'गर्भावस्था',
+  navNutrition: 'पोषण',
   navScanner: 'रिपोर्ट व दवा',
   navOasis: 'शांत श्वास',
   navHistory: 'मेरा इतिहास',
@@ -604,6 +933,7 @@ const ZH: Partial<TranslationBundle> = {
   privacyBanner: '100% 本地隐私存储 — 您的所有健康记录、日期和报告摘要仅保存在本设备中，绝不上传至外部服务器。',
   navCycle: '经期',
   navPregnancy: '孕期',
+  navNutrition: '营养',
   navScanner: '化验与用药',
   navOasis: '静心呼吸',
   navHistory: '健康档案',
@@ -620,6 +950,7 @@ const JA: Partial<TranslationBundle> = {
   privacyBanner: '100%ローカル保護 — 健康記録や検査の要約はこの端末内にのみ保存され、外部サーバーに保存されることはありません。',
   navCycle: '生理周期',
   navPregnancy: '妊娠ケア',
+  navNutrition: '栄養',
   navScanner: '検査・お薬',
   navOasis: '静かな呼吸',
   navHistory: '健康履歴',
@@ -636,6 +967,7 @@ const PT: Partial<TranslationBundle> = {
   privacyBanner: '100% Privado e Local — Seus registros de saúde permanecem exclusivamente neste dispositivo.',
   navCycle: 'Ciclo',
   navPregnancy: 'Gravidez',
+  navNutrition: 'Nutrição',
   navScanner: 'Exames & Meds',
   navOasis: 'Oásis Calmo',
   navHistory: 'Meu Histórico',
@@ -652,6 +984,7 @@ const UR: Partial<TranslationBundle> = {
   privacyBanner: '١٠٠٪ نجی اور مقامی — آپ کا تمام صحت کا ریکارڈ صرف آپ کے فون میں محفوظ رہتا ہے اور کسی بیرونی سرور پر نہیں بھیجا جاتا۔',
   navCycle: 'ماہواری',
   navPregnancy: 'حمل کی دیکھ بھال',
+  navNutrition: 'غذا اور صحت',
   navScanner: 'ٹیسٹ اور دوائیں',
   navOasis: 'پرسکون سانس',
   navHistory: 'میرا ریکارڈ',
@@ -668,6 +1001,7 @@ const ID: Partial<TranslationBundle> = {
   privacyBanner: '100% Privasi Lokal — Semua catatan kesehatan Anda disimpan hanya di perangkat ini dan tidak pernah dikirim ke server eksternal.',
   navCycle: 'Siklus',
   navPregnancy: 'Kehamilan',
+  navNutrition: 'Nutrisi',
   navScanner: 'Lab & Obat',
   navOasis: 'Oasis Tenang',
   navHistory: 'Riwayat Saya',

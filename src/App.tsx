@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Apple,
   Baby,
   CalendarHeart,
   FileSearch,
@@ -29,6 +30,7 @@ import { useOnlineStatus } from './hooks/usePWA';
 import { ResilientImage } from './components/ResilientImage';
 import { CycleTracker } from './components/CycleTracker';
 import { PregnancyTracker } from './components/PregnancyTracker';
+import { NutritionGuide } from './components/NutritionGuide';
 import { MedicalScanner } from './components/MedicalScanner';
 import { CalmOasis } from './components/CalmOasis';
 import { HealthHistory } from './components/HealthHistory';
@@ -112,9 +114,15 @@ export default function App() {
       title: string;
       summary: string;
       details: string;
+      symptoms: string[];
+      duration: string;
+      severity: string;
+      possibleCauses: string;
+      homeRemedies: string;
+      homeRemediesTips: string[];
+      whenToSeeDoctor: string;
+      warningSigns: string[];
       keyPoints: MedicalKeyPoint[];
-      guidance: string;
-      questionsForDoctor: string[];
       disclaimer: string;
       language: string;
     }) => {
@@ -125,9 +133,15 @@ export default function App() {
         title: payload.title,
         summary: payload.summary,
         details: payload.details,
+        symptoms: payload.symptoms,
+        duration: payload.duration,
+        severity: payload.severity,
+        possibleCauses: payload.possibleCauses,
+        homeRemedies: payload.homeRemedies,
+        homeRemediesTips: payload.homeRemediesTips,
+        whenToSeeDoctor: payload.whenToSeeDoctor,
+        warningSigns: payload.warningSigns,
         keyPoints: payload.keyPoints,
-        guidance: payload.guidance,
-        questionsForDoctor: payload.questionsForDoctor,
         disclaimer: payload.disclaimer,
         language: payload.language,
       };
@@ -176,6 +190,7 @@ export default function App() {
   const navItems: Array<{ id: ActiveTab; label: string; icon: React.ReactNode }> = [
     { id: 'cycle', label: t.navCycle, icon: <CalendarHeart className="w-5 h-5" /> },
     { id: 'pregnancy', label: t.navPregnancy, icon: <Baby className="w-5 h-5" /> },
+    { id: 'nutrition', label: t.navNutrition, icon: <Apple className="w-5 h-5" /> },
     { id: 'scanner', label: t.navScanner, icon: <FileSearch className="w-5 h-5" /> },
     { id: 'oasis', label: t.navOasis, icon: <Wind className="w-5 h-5" /> },
     { id: 'history', label: t.navHistory, icon: <History className="w-5 h-5" /> },
@@ -348,6 +363,7 @@ export default function App() {
           <CycleTracker
             t={t}
             language={settings.language}
+            isOnline={isOnline}
             lastPeriodDate={settings.lastPeriodDate}
             cycleLength={settings.cycleLength}
             periodDuration={settings.periodDuration}
@@ -356,6 +372,7 @@ export default function App() {
             symptomNotes={settings.symptomNotes}
             onUpdate={(patch) => updateSettings(patch)}
             onSaveToHistory={handleSaveCycleToHistory}
+            onSaveDirectMedical={handleSaveMedicalToHistory}
             onOpenStressRelief={() => {
               updateSettings({ activeTab: 'oasis' });
               setOasisAutoStartSignal((n) => n + 1);
@@ -367,9 +384,28 @@ export default function App() {
           <PregnancyTracker
             t={t}
             language={settings.language}
+            isOnline={isOnline}
             lmpDate={settings.lmpDate}
             onUpdateLmp={(lmpDate) => updateSettings({ lmpDate })}
             onSaveToHistory={handleSavePregnancyToHistory}
+            onSaveDirectMedical={handleSaveMedicalToHistory}
+          />
+        )}
+
+        {settings.activeTab === 'nutrition' && (
+          <NutritionGuide
+            t={t}
+            language={settings.language}
+            isOnline={isOnline}
+            lmpDate={settings.lmpDate}
+            onSaveToHistory={async (payload) => {
+              if (payload.category === 'pregnancy') {
+                await handleSavePregnancyToHistory(payload);
+              } else {
+                await handleSaveCycleToHistory(payload);
+              }
+            }}
+            onSaveDirectMedical={handleSaveMedicalToHistory}
           />
         )}
 
@@ -406,7 +442,7 @@ export default function App() {
       {/* Mobile Bottom Tab Bar (Natural Thumb Zone, <= 64px height) */}
       <nav
         aria-label="Primary Mobile Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 grid grid-cols-5 h-16"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 grid grid-cols-6 h-16"
       >
         {navItems.map((item) => {
           const active = settings.activeTab === item.id;

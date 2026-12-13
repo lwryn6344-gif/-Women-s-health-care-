@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { Trash2, Volume2, VolumeX, AlertTriangle, CalendarHeart, Baby, FileText } from 'lucide-react';
+import {
+  Trash2,
+  Volume2,
+  VolumeX,
+  AlertTriangle,
+  CalendarHeart,
+  Baby,
+  FileText,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import type { TranslationBundle } from '../i18n/translations';
 import { getLanguageMeta } from '../i18n/translations';
 import type { HealthHistoryEntry, LanguageCode } from '../services/storage';
@@ -24,6 +34,7 @@ export const HealthHistory: React.FC<HealthHistoryProps> = ({
 }) => {
   const [filter, setFilter] = useState<FilterType>('all');
   const [speakingId, setSpeakingId] = useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   const meta = getLanguageMeta(language);
@@ -31,6 +42,10 @@ export const HealthHistory: React.FC<HealthHistoryProps> = ({
   const filtered = entries.filter((item) =>
     filter === 'all' ? true : item.category === filter
   );
+
+  const toggleExpand = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const formatTimestamp = (iso: string) => {
     try {
@@ -64,7 +79,16 @@ export const HealthHistory: React.FC<HealthHistoryProps> = ({
       setSpeakingId(null);
       return;
     }
-    const text = [entry.title, entry.summary, entry.details].filter(Boolean).join('. ');
+    const text = [
+      entry.title,
+      entry.summary,
+      entry.possibleCauses,
+      entry.homeRemedies,
+      entry.whenToSeeDoctor,
+      entry.details,
+    ]
+      .filter(Boolean)
+      .join('. ');
     const targetLang = (entry.language?.slice(0, 2) as LanguageCode) || language;
     setSpeakingId(entry.id);
     const ok = speakText(text, targetLang, () => setSpeakingId(null));
@@ -119,7 +143,7 @@ export const HealthHistory: React.FC<HealthHistoryProps> = ({
         ))}
       </div>
 
-      {/* Records List */}
+      {/* Expandable History Cards */}
       {filtered.length === 0 ? (
         <div className="rounded-2xl bg-[#FAF9F7] border border-stone-200/70 p-8 text-center">
           <p className="text-sm sm:text-base text-stone-600 max-w-lg mx-auto leading-relaxed">
@@ -128,72 +152,179 @@ export const HealthHistory: React.FC<HealthHistoryProps> = ({
         </div>
       ) : (
         <div className="divide-y divide-stone-200/80 border border-stone-200/80 rounded-2xl bg-[#FAF9F7]">
-          {filtered.map((entry) => (
-            <article key={entry.id} className="p-5 sm:p-6 space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs text-stone-500">
-                    {getCategoryIcon(entry.category)}
-                    <span>{getCategoryLabel(entry.category)}</span>
-                    <span aria-hidden="true">·</span>
-                    <time className="tabular-nums">{formatTimestamp(entry.createdAt)}</time>
-                  </div>
-                  <h3 className="text-base sm:text-lg font-semibold text-stone-900">
-                    {entry.title}
-                  </h3>
-                </div>
+          {filtered.map((entry) => {
+            const isExpanded = Boolean(expandedIds[entry.id]);
+            const hasRichSections = Boolean(
+              entry.possibleCauses ||
+                entry.homeRemedies ||
+                entry.whenToSeeDoctor ||
+                (entry.keyPoints && entry.keyPoints.length > 0)
+            );
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleToggleSpeak(entry)}
-                    className="min-h-[40px] px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs font-medium hover:bg-stone-50 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {speakingId === entry.id ? (
-                      <VolumeX className="w-3.5 h-3.5 text-[#9D4E63]" />
-                    ) : (
-                      <Volume2 className="w-3.5 h-3.5 text-[#3D7068]" />
-                    )}
-                    <span>
-                      {speakingId === entry.id ? t.stopListeningButton : t.listenButton}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onDeleteEntry(entry.id)}
-                    aria-label={t.deleteEntry}
-                    className="min-h-[40px] min-w-[40px] p-2 rounded-lg text-stone-500 hover:text-rose-700 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <p className="text-sm text-stone-800 leading-relaxed">{entry.summary}</p>
-              {entry.details && (
-                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  {entry.details}
-                </p>
-              )}
-
-              {entry.keyPoints && entry.keyPoints.length > 0 && (
-                <div className="pt-2 grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                  {entry.keyPoints.map((kp, i) => (
-                    <div
-                      key={`${kp.label}-${i}`}
-                      className="rounded-xl bg-white border border-stone-200/80 p-3 text-xs space-y-0.5"
-                    >
-                      <div className="font-semibold text-stone-900">
-                        {kp.label} <span className="font-normal text-[#3D7068]">· {kp.statusNote}</span>
-                      </div>
-                      <p className="text-stone-600 leading-relaxed">{kp.explanation}</p>
+            return (
+              <article key={entry.id} className="p-5 sm:p-6 space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
+                      {getCategoryIcon(entry.category)}
+                      <span>{getCategoryLabel(entry.category)}</span>
+                      <span aria-hidden="true">·</span>
+                      <time className="tabular-nums">{formatTimestamp(entry.createdAt)}</time>
+                      {entry.severity && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="text-[#9D4E63] font-medium">{entry.severity}</span>
+                        </>
+                      )}
+                      {entry.duration && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{entry.duration}</span>
+                        </>
+                      )}
                     </div>
-                  ))}
+                    <h3 className="text-base sm:text-lg font-semibold text-stone-900">
+                      {entry.title}
+                    </h3>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {hasRichSections && (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(entry.id)}
+                        className="min-h-[40px] px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-800 text-xs font-medium hover:bg-stone-50 transition-colors inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        {isExpanded ? (
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        ) : (
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        )}
+                        <span>{isExpanded ? t.hideDetails : t.showDetails}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleSpeak(entry)}
+                      className="min-h-[40px] px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs font-medium hover:bg-stone-50 transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      {speakingId === entry.id ? (
+                        <VolumeX className="w-3.5 h-3.5 text-[#9D4E63]" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5 text-[#3D7068]" />
+                      )}
+                      <span>
+                        {speakingId === entry.id ? t.stopListeningButton : t.listenButton}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onDeleteEntry(entry.id)}
+                      aria-label={t.deleteEntry}
+                      className="min-h-[40px] min-w-[40px] p-2 rounded-lg text-stone-500 hover:text-rose-700 hover:bg-rose-50 transition-colors flex items-center justify-center cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
-              )}
-            </article>
-          ))}
+
+                {entry.symptoms && entry.symptoms.length > 0 && (
+                  <p className="text-xs sm:text-sm text-stone-700">
+                    <span className="font-semibold text-stone-900">
+                      {t.selectedSymptomsLabel}:{' '}
+                    </span>
+                    {entry.symptoms.join(' · ')}
+                  </p>
+                )}
+
+                <p className="text-sm text-stone-800 leading-relaxed">{entry.summary}</p>
+                {entry.details && !hasRichSections && (
+                  <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    {entry.details}
+                  </p>
+                )}
+
+                {isExpanded && hasRichSections && (
+                  <div className="pt-3 space-y-3 border-t border-stone-200/70">
+                    {entry.possibleCauses && (
+                      <div className="rounded-xl bg-white border border-stone-200/80 p-4 space-y-1">
+                        <p className="text-xs font-semibold text-[#9D4E63]">
+                          {t.cardCausesTitle}
+                        </p>
+                        <p className="text-sm text-stone-700 leading-relaxed">
+                          {entry.possibleCauses}
+                        </p>
+                      </div>
+                    )}
+
+                    {entry.homeRemedies && (
+                      <div className="rounded-xl bg-white border border-stone-200/80 p-4 space-y-1.5">
+                        <p className="text-xs font-semibold text-[#3D7068]">
+                          {t.cardRemediesTitle}
+                        </p>
+                        <p className="text-sm text-stone-700 leading-relaxed">
+                          {entry.homeRemedies}
+                        </p>
+                        {entry.homeRemediesTips && entry.homeRemediesTips.length > 0 && (
+                          <ul className="space-y-1 text-xs sm:text-sm text-stone-700 list-disc ps-5">
+                            {entry.homeRemediesTips.map((tip, idx) => (
+                              <li key={idx}>{tip}</li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    )}
+
+                    {entry.whenToSeeDoctor && (
+                      <div className="rounded-xl bg-white border border-stone-200/80 p-4 space-y-1.5">
+                        <p className="text-xs font-semibold text-stone-900">
+                          {t.cardDoctorTitle}
+                        </p>
+                        <p className="text-sm text-stone-700 leading-relaxed">
+                          {entry.whenToSeeDoctor}
+                        </p>
+                        {entry.warningSigns && entry.warningSigns.length > 0 && (
+                          <ul className="space-y-1 text-xs sm:text-sm text-stone-700 list-disc ps-5">
+                            {entry.warningSigns.map((sign, idx) => (
+                              <li key={idx}>{sign}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {entry.disclaimer && (
+                          <p className="pt-1.5 text-xs text-stone-500 leading-relaxed">
+                            {entry.disclaimer}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {entry.keyPoints && entry.keyPoints.length > 0 && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        {entry.keyPoints.map((kp, i) => (
+                          <div
+                            key={`${kp.label}-${i}`}
+                            className="rounded-xl bg-white border border-stone-200/80 p-3 text-xs space-y-0.5"
+                          >
+                            <div className="font-semibold text-stone-900">
+                              {kp.label}{' '}
+                              <span className="font-normal text-[#3D7068]">
+                                · {kp.statusNote}
+                              </span>
+                            </div>
+                            <p className="text-stone-600 leading-relaxed">
+                              {kp.explanation}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
 

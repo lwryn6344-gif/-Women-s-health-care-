@@ -1,13 +1,40 @@
 import React, { useMemo, useState } from 'react';
-import { Calendar, Volume2, VolumeX, BookmarkCheck, Wind, Sparkles } from 'lucide-react';
+import {
+  Calendar,
+  Volume2,
+  VolumeX,
+  BookmarkCheck,
+  Wind,
+  Sparkles,
+  Stethoscope,
+  Apple,
+  Loader2,
+  Mic,
+  MicOff,
+  Info,
+  HeartPulse,
+} from 'lucide-react';
 import type { TranslationBundle } from '../i18n/translations';
 import { getLanguageMeta } from '../i18n/translations';
-import type { LanguageCode, SymptomTiming } from '../services/storage';
+import type { LanguageCode, MedicalKeyPoint, SymptomTiming } from '../services/storage';
 import { speakText, stopSpeaking } from '../services/voice';
+
+interface DirectMedicalResult {
+  title: string;
+  detectedLanguage: string;
+  possibleCauses: string;
+  homeRemedies: string;
+  homeRemediesTips: string[];
+  whenToSeeDoctor: string;
+  warningSigns: string[];
+  keyPoints: MedicalKeyPoint[];
+  disclaimer: string;
+}
 
 interface CycleTrackerProps {
   t: TranslationBundle;
   language: LanguageCode;
+  isOnline: boolean;
   lastPeriodDate: string;
   cycleLength: number;
   periodDuration: number;
@@ -26,6 +53,22 @@ interface CycleTrackerProps {
     title: string;
     summary: string;
     details: string;
+  }) => Promise<void>;
+  onSaveDirectMedical?: (payload: {
+    title: string;
+    summary: string;
+    details: string;
+    symptoms: string[];
+    duration: string;
+    severity: string;
+    possibleCauses: string;
+    homeRemedies: string;
+    homeRemediesTips: string[];
+    whenToSeeDoctor: string;
+    warningSigns: string[];
+    keyPoints: MedicalKeyPoint[];
+    disclaimer: string;
+    language: string;
   }) => Promise<void>;
   onOpenStressRelief: () => void;
 }
@@ -52,6 +95,7 @@ function formatDate(dt: Date, bcp47: string): string {
 export const CycleTracker: React.FC<CycleTrackerProps> = ({
   t,
   language,
+  isOnline,
   lastPeriodDate,
   cycleLength,
   periodDuration,
@@ -60,11 +104,16 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
   symptomNotes,
   onUpdate,
   onSaveToHistory,
+  onSaveDirectMedical,
   onOpenStressRelief,
 }) => {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
   const [symptomsSaved, setSymptomsSaved] = useState(false);
+  const [qaLoading, setQaLoading] = useState(false);
+  const [qaError, setQaError] = useState<string | null>(null);
+  const [qaResult, setQaResult] = useState<DirectMedicalResult | null>(null);
+  const [isDictatingQuestion, setIsDictatingQuestion] = useState(false);
 
   const meta = getLanguageMeta(language);
 
@@ -106,13 +155,23 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
 
     const ovulationDayIndex = Math.max(1, cycleLength - 14);
     let phase = t.phaseLuteal;
+    let nutritionTip = t.cyclePhaseTipLuteal;
     if (cycleDay <= periodDuration) {
       phase = t.phaseMenstrual;
+      nutritionTip = t.cyclePhaseTipMenstrual;
     } else if (cycleDay < ovulationDayIndex - 4) {
       phase = t.phaseFollicular;
+      nutritionTip = t.cyclePhaseTipFollicular;
     } else if (cycleDay <= ovulationDayIndex + 1) {
       phase = t.phaseOvulation;
+      nutritionTip = t.cyclePhaseTipOvulation;
     }
+
+    const daysSinceLastPeriod = Math.max(
+      0,
+      Math.floor((today.getTime() - start.getTime()) / msPerDay)
+    );
+    const daysLate = Math.max(0, daysSinceLastPeriod - cycleLength);
 
     return {
       start,
@@ -124,6 +183,8 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
       cycleDay,
       ovulationDayIndex,
       phase,
+      nutritionTip,
+      daysLate,
     };
   }, [lastPeriodDate, cycleLength, periodDuration, t]);
 
@@ -205,6 +266,134 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
     });
     setSymptomsSaved(true);
     setTimeout(() => setSymptomsSaved(false), 2600);
+  };
+
+  const handleDictateSymptomQuestion = () => {
+    const SpeechRec =
+      (window as unknown as {
+        SpeechRecognition?: new () => any;
+        webkitSpeechRecognition?: new () => any;
+      }).SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => any })
+        .webkitSpeechRecognition;
+
+    if (!SpeechRec) {
+      setQaError(t.voiceNotSupported);
+      return;
+    }
+
+    const recognition = new SpeechRec();
+    recognition.lang = meta.bcp47;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    setIsDictatingQuestion(true);
+    setQaError(null);
+
+    recognition.onresult = (event: any) => {
+      const transcript = event?.results?.[0]?.[0]?.transcript || '';
+      if (transcript) {
+        const next = symptomNotes ? `${symptomNotes} ${transcript}` : transcript;
+        onUpdate({ symptomNotes: next });
+      }
+      setIsDictatingQuestion(false);
+    };
+    recognition.onerror = () => setIsDictatingQuestion(false);
+    recognition.onend = () => setIsDictatingQuestion(false);
+
+    try {
+      recognition.start();
+    } catch {
+      setIsDictatingQuestion(false);
+    }
+  };
+
+  const handleAskDirectMedical = async () => {
+    setQaError(null);
+    const activeLabels = symptomOptions
+      .filter((opt) => selectedSymptoms.includes(opt.id))
+      .map((opt) => opt.label);
+    const trimmedNotes = symptomNotes.trim();
+
+    if (activeLabels.length === 0 && !trimmedNotes) {
+      setQaError(t.stepValidationError);
+      return;
+    }
+
+    if (!isOnline) {
+      setQaError(t.offlineAiNotice);
+      return;
+    }
+
+    const timingLabel =
+      symptomTiming === 'pms'
+        ? t.timingPms
+        : symptomTiming === 'during'
+        ? t.timingDuring
+        : t.timingPost;
+
+    setQaLoading(true);
+    try {
+      const response = await fetch('/api/analyze-medical', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          symptoms: activeLabels,
+          question: trimmedNotes,
+          uiLanguage: language,
+          contextMode: 'cycle_symptom',
+          cyclePhaseTiming: timingLabel,
+          cycleDayInfo: `${t.dayWord} ${stats.cycleDay} / ${cycleLength} (${stats.phase})`,
+        }),
+      });
+
+      let data: any = null;
+      try {
+        data = await response.json();
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok) {
+        setQaError(
+          (data && typeof data.error === 'string' && data.error) ||
+            'Could not retrieve medical answer. Please try again.'
+        );
+        return;
+      }
+
+      const parsed = data as DirectMedicalResult;
+      setQaResult(parsed);
+
+      if (onSaveDirectMedical) {
+        await onSaveDirectMedical({
+          title: parsed.title,
+          summary:
+            activeLabels.length > 0
+              ? activeLabels.join(' · ')
+              : trimmedNotes || parsed.possibleCauses,
+          details: `${timingLabel} · ${t.dayWord} ${stats.cycleDay}/${cycleLength}`,
+          symptoms: trimmedNotes ? [...activeLabels, trimmedNotes] : activeLabels,
+          duration: timingLabel,
+          severity: stats.phase,
+          possibleCauses: parsed.possibleCauses,
+          homeRemedies: parsed.homeRemedies,
+          homeRemediesTips: parsed.homeRemediesTips || [],
+          whenToSeeDoctor: parsed.whenToSeeDoctor,
+          warningSigns: parsed.warningSigns || [],
+          keyPoints: parsed.keyPoints || [],
+          disclaimer: parsed.disclaimer || t.scannerDisclaimerDefault,
+          language: parsed.detectedLanguage || language,
+        });
+      }
+    } catch {
+      setQaError(
+        isOnline
+          ? 'Connection interrupted while preparing medical answer. Please try again.'
+          : t.offlineAiNotice
+      );
+    } finally {
+      setQaLoading(false);
+    }
   };
 
   const progressPct = Math.round((stats.cycleDay / cycleLength) * 100);
@@ -385,6 +574,108 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
       </div>
     </section>
 
+    {/* Delayed Period Medical Reasons & Doctor Check */}
+    <section className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+        <div>
+          <h3 className="font-display text-2xl font-semibold text-stone-900">
+            {t.delaySectionTitle}
+          </h3>
+          {stats.daysLate > 0 && (
+            <p className="mt-1 text-sm font-medium text-[#9D4E63] tabular-nums">
+              {t.delayDaysNotice
+                .replace('{days}', String(stats.daysLate))
+                .replace('{cycle}', String(cycleLength))}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            speakText(
+              `${t.delayCausesTitle}: ${t.delayCausesBody}. ${t.delayDoctorTitle}: ${t.delayDoctorBody}`,
+              language
+            )
+          }
+          className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs font-medium hover:bg-stone-50 inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <Volume2 className="w-3.5 h-3.5 text-[#3D7068]" />
+          <span>{t.listenButton}</span>
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="rounded-2xl bg-[#FAF9F7] border border-stone-200/80 p-4 space-y-1.5">
+          <p className="text-sm font-semibold text-stone-900">{t.delayCausesTitle}</p>
+          <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+            {t.delayCausesBody}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-[#FAF9F7] border border-stone-200/80 p-4 space-y-1.5">
+          <p className="text-sm font-semibold text-stone-900">{t.delaySymptomsTitle}</p>
+          <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+            {t.delaySymptomsBody}
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-[#F7F1F3] border border-[#9D4E63]/20 p-4 space-y-1.5">
+          <p className="text-sm font-semibold text-[#9D4E63]">{t.delayDoctorTitle}</p>
+          <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+            {t.delayDoctorBody}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    {/* Cycle Health & Nutrition Guide */}
+    <section className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-4">
+        <div className="flex items-center gap-2.5">
+          <div className="h-10 w-10 rounded-xl bg-[#EBF3F0] text-[#3D7068] flex items-center justify-center shrink-0">
+            <Apple className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="font-display text-2xl font-semibold text-stone-900">
+              {t.cycleNutritionTitle}
+            </h3>
+            <p className="text-xs text-stone-500 tabular-nums">
+              {stats.phase} · {t.dayWord} {stats.cycleDay} / {cycleLength}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => speakText(stats.nutritionTip, language)}
+          className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs font-medium hover:bg-stone-50 inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          <Volume2 className="w-3.5 h-3.5 text-[#3D7068]" />
+          <span>{t.listenButton}</span>
+        </button>
+      </div>
+
+      <div className="rounded-2xl bg-[#F4F8F6] border border-[#3D7068]/20 p-4 sm:p-5">
+        <p className="text-sm text-stone-800 leading-relaxed">{stats.nutritionTip}</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm text-stone-700 leading-relaxed">
+        <div className="rounded-2xl bg-[#FAF9F7] border border-stone-200/70 p-4">
+          <p className="font-semibold text-stone-900 mb-1">{t.timingPms}</p>
+          <p>{t.cyclePhaseTipLuteal}</p>
+        </div>
+        <div className="rounded-2xl bg-[#FAF9F7] border border-stone-200/70 p-4">
+          <p className="font-semibold text-stone-900 mb-1">{t.timingDuring}</p>
+          <p>{t.cyclePhaseTipMenstrual}</p>
+        </div>
+        <div className="rounded-2xl bg-[#FAF9F7] border border-stone-200/70 p-4">
+          <p className="font-semibold text-stone-900 mb-1">{t.timingPost}</p>
+          <p>{t.cyclePhaseTipFollicular}</p>
+        </div>
+      </div>
+    </section>
+
     {/* Pre-Menstrual & Post-Menstrual Symptoms Journal */}
     <section className="bg-white rounded-3xl border border-stone-200/90 p-6 sm:p-7 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-4">
@@ -452,11 +743,92 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
         })}
       </div>
 
-      {/* Free-text Symptom Notes */}
-      <div className="space-y-1.5">
-        <label htmlFor="cycle-symptom-notes" className="block text-sm font-medium text-stone-800">
-          {t.symptomNotesLabel}
-        </label>
+      {/* Offline Accurate Medical Reason Card */}
+      {(() => {
+        const reasonMap: Record<string, { title: string; body: string }> = {
+          cramps: { title: t.symptomCramps, body: t.reasonCramps },
+          fatigue: { title: t.symptomFatigue, body: t.reasonFatigue },
+          mood: { title: t.symptomMood, body: t.reasonMood },
+          bloating: { title: t.symptomBloating, body: t.reasonBloating },
+          headache: { title: t.symptomHeadache, body: t.reasonHeadache },
+          breast: { title: t.symptomBreast, body: t.reasonBreast },
+          backache: { title: t.symptomBackache, body: t.reasonBackache },
+          stress: { title: t.symptomStress, body: t.reasonStress },
+        };
+
+        const activeReasons = selectedSymptoms
+          .map((id) => reasonMap[id])
+          .filter(Boolean);
+
+        const defaultBody =
+          symptomTiming === 'post' ? t.reasonDefaultPost : t.reasonDefaultPms;
+
+        return (
+          <div className="rounded-2xl bg-[#FAF9F7] border border-stone-200/80 p-5 space-y-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[#9D4E63]">
+                <Stethoscope className="w-4 h-4 shrink-0" />
+                <h4 className="text-sm font-semibold text-stone-900">
+                  {t.medicalReasonTitle}
+                </h4>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const textToSpeak =
+                    activeReasons.length > 0
+                      ? activeReasons.map((r) => `${r.title}: ${r.body}`).join('. ')
+                      : defaultBody;
+                  speakText(textToSpeak, language);
+                }}
+                className="min-h-[36px] px-3 py-1 rounded-lg border border-stone-300 bg-white text-stone-700 text-xs font-medium hover:bg-stone-50 inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Volume2 className="w-3.5 h-3.5 text-[#3D7068]" />
+                <span>{t.listenButton}</span>
+              </button>
+            </div>
+
+            {activeReasons.length === 0 ? (
+              <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                {defaultBody}
+              </p>
+            ) : (
+              <div className="space-y-2.5">
+                {activeReasons.map((r, idx) => (
+                  <div key={idx} className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                    <span className="font-semibold text-stone-900">{r.title}: </span>
+                    <span>{r.body}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
+      {/* Free-text Symptom Notes / Direct Question */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="cycle-symptom-notes" className="block text-sm font-medium text-stone-800">
+            {t.symptomNotesLabel}
+          </label>
+          <button
+            type="button"
+            onClick={handleDictateSymptomQuestion}
+            className={`min-h-[40px] px-3 py-1.5 rounded-xl text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+              isDictatingQuestion
+                ? 'bg-[#9D4E63] text-white'
+                : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
+            }`}
+          >
+            {isDictatingQuestion ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+            <span>{isDictatingQuestion ? t.voiceListeningLabel : t.cycleQuestionMicButton}</span>
+          </button>
+        </div>
+
+        <p className="text-xs text-stone-500">{t.askMedicalDirectHint}</p>
+
         <textarea
           id="cycle-symptom-notes"
           rows={3}
@@ -467,7 +839,35 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
         />
       </div>
 
+      {qaError && (
+        <p
+          className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"
+          role="alert"
+        >
+          {qaError}
+        </p>
+      )}
+
       <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={handleAskDirectMedical}
+          disabled={qaLoading}
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#3D7068] text-white text-sm font-semibold hover:bg-[#315B54] disabled:opacity-60 transition-colors inline-flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          {qaLoading ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>{t.askMedicalDirectLoading}</span>
+            </>
+          ) : (
+            <>
+              <Stethoscope className="w-4 h-4" />
+              <span>{t.askMedicalDirectButton}</span>
+            </>
+          )}
+        </button>
+
         <button
           type="button"
           onClick={handleSaveSymptoms}
@@ -484,6 +884,82 @@ export const CycleTracker: React.FC<CycleTrackerProps> = ({
           </span>
         )}
       </div>
+
+      {/* Live Direct Medical Answer Cards */}
+      {qaResult && (
+        <div className="pt-4 border-t border-stone-100 space-y-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-medium text-[#3D7068]">{t.savedToast}</p>
+              <h4 className="mt-0.5 font-display text-xl sm:text-2xl font-semibold text-stone-900">
+                {qaResult.title}
+              </h4>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                speakText(
+                  `${qaResult.title}. ${qaResult.possibleCauses}. ${qaResult.homeRemedies}. ${qaResult.whenToSeeDoctor}`,
+                  (qaResult.detectedLanguage?.slice(0, 2) as LanguageCode) || language
+                )
+              }
+              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-stone-300 bg-white text-stone-800 text-xs sm:text-sm font-medium hover:bg-stone-50 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Volume2 className="w-4 h-4 text-[#3D7068]" />
+              <span>{t.listenButton}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="rounded-2xl bg-[#FAF9F7] border border-stone-200/80 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-[#9D4E63]">
+                <Info className="w-4 h-4 shrink-0" />
+                <p className="text-sm font-semibold text-stone-900">{t.cardCausesTitle}</p>
+              </div>
+              <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                {qaResult.possibleCauses}
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-[#F4F8F6] border border-[#3D7068]/20 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-[#3D7068]">
+                <HeartPulse className="w-4 h-4 shrink-0" />
+                <p className="text-sm font-semibold text-stone-900">{t.cardRemediesTitle}</p>
+              </div>
+              <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">
+                {qaResult.homeRemedies}
+              </p>
+              {qaResult.homeRemediesTips?.length > 0 && (
+                <ul className="space-y-1 text-xs text-stone-700 list-disc ps-4">
+                  {qaResult.homeRemediesTips.map((tip, i) => (
+                    <li key={i}>{tip}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div className="rounded-2xl bg-[#F7F1F3] border border-[#9D4E63]/20 p-4 space-y-2">
+              <div className="flex items-center gap-2 text-[#9D4E63]">
+                <Stethoscope className="w-4 h-4 shrink-0" />
+                <p className="text-sm font-semibold text-stone-900">{t.cardDoctorTitle}</p>
+              </div>
+              <p className="text-xs sm:text-sm text-stone-800 leading-relaxed">
+                {qaResult.whenToSeeDoctor}
+              </p>
+              {qaResult.warningSigns?.length > 0 && (
+                <ul className="space-y-1 text-xs text-stone-800 list-disc ps-4">
+                  {qaResult.warningSigns.map((sign, i) => (
+                    <li key={i}>{sign}</li>
+                  ))}
+                </ul>
+              )}
+              <p className="pt-2 border-t border-[#9D4E63]/15 text-[11px] text-stone-600 leading-relaxed">
+                {qaResult.disclaimer || t.scannerDisclaimerDefault}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   </div>
   );

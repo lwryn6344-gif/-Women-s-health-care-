@@ -12,7 +12,7 @@ export type LanguageCode =
   | 'ur'
   | 'id';
 
-export type ActiveTab = 'cycle' | 'pregnancy' | 'scanner' | 'oasis' | 'history';
+export type ActiveTab = 'cycle' | 'pregnancy' | 'nutrition' | 'scanner' | 'oasis' | 'history';
 
 export type SymptomTiming = 'pms' | 'during' | 'post';
 
@@ -44,6 +44,14 @@ export interface HealthHistoryEntry {
   title: string;
   summary: string;
   details: string;
+  symptoms?: string[];
+  duration?: string;
+  severity?: string;
+  possibleCauses?: string;
+  homeRemedies?: string;
+  homeRemediesTips?: string[];
+  whenToSeeDoctor?: string;
+  warningSigns?: string[];
   keyPoints?: MedicalKeyPoint[];
   guidance?: string;
   questionsForDoctor?: string[];

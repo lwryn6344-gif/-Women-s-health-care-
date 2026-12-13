@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import express from 'express';
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
@@ -16,6 +15,18 @@ const ALLOWED_IMAGE_MIME_TYPES = new Set([
   'image/webp',
   'image/heic',
   'image/heif',
+]);
+
+const ALLOWED_AUDIO_MIME_TYPES = new Set([
+  'audio/webm',
+  'audio/mp4',
+  'audio/m4a',
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/ogg',
+  'audio/wav',
+  'audio/aac',
+  'audio/flac',
 ]);
 
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -63,28 +74,87 @@ async function startServer() {
       const body = req.body as {
         imageBase64?: unknown;
         mimeType?: unknown;
+        audioBase64?: unknown;
+        audioMimeType?: unknown;
         question?: unknown;
+        symptoms?: unknown;
+        otherSymptom?: unknown;
+        duration?: unknown;
+        severity?: unknown;
+        medications?: unknown;
         uiLanguage?: unknown;
         contextMode?: unknown;
+        topicFocus?: unknown;
+        cyclePhaseTiming?: unknown;
+        cycleDayInfo?: unknown;
+        pregnancyInfo?: unknown;
       };
 
-      const question = typeof body.question === 'string' ? body.question.trim().slice(0, 2000) : '';
-      const uiLangCode = typeof body.uiLanguage === 'string' ? body.uiLanguage.trim().slice(0, 10) : 'en';
-      const uiLangName = LANGUAGE_NAMES[uiLangCode] || uiLangCode || 'English';
-      const contextMode = typeof body.contextMode === 'string' ? body.contextMode : 'general';
+      const question =
+        typeof body.question === 'string' ? body.question.trim().slice(0, 2000) : '';
+      const otherSymptom =
+        typeof body.otherSymptom === 'string'
+          ? body.otherSymptom.trim().slice(0, 500)
+          : '';
+      const duration =
+        typeof body.duration === 'string' ? body.duration.trim().slice(0, 120) : '';
+      const severity =
+        typeof body.severity === 'string' ? body.severity.trim().slice(0, 120) : '';
+      const medications =
+        typeof body.medications === 'string'
+          ? body.medications.trim().slice(0, 500)
+          : '';
+      const topicFocus =
+        typeof body.topicFocus === 'string' ? body.topicFocus.trim().slice(0, 60) : '';
+      const cyclePhaseTiming =
+        typeof body.cyclePhaseTiming === 'string'
+          ? body.cyclePhaseTiming.trim().slice(0, 100)
+          : '';
+      const cycleDayInfo =
+        typeof body.cycleDayInfo === 'string'
+          ? body.cycleDayInfo.trim().slice(0, 120)
+          : '';
+      const pregnancyInfo =
+        typeof body.pregnancyInfo === 'string'
+          ? body.pregnancyInfo.trim().slice(0, 150)
+          : '';
+      const symptomsList = Array.isArray(body.symptoms)
+        ? body.symptoms
+            .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
+            .map((s) => s.trim().slice(0, 100))
+        : [];
+
+      const uiLangCode =
+        typeof body.uiLanguage === 'string'
+          ? body.uiLanguage.trim().slice(0, 10)
+          : 'ar';
+      const uiLangName = LANGUAGE_NAMES[uiLangCode] || uiLangCode || 'Arabic';
+      const contextMode =
+        typeof body.contextMode === 'string' ? body.contextMode : 'general';
 
       let imagePart: { inlineData: { mimeType: string; data: string } } | null = null;
+      let audioPart: { inlineData: { mimeType: string; data: string } } | null = null;
 
-      if (typeof body.imageBase64 === 'string' && body.imageBase64.length > 0) {
-        const rawMime = typeof body.mimeType === 'string' ? body.mimeType.toLowerCase().trim() : 'image/jpeg';
+      if (typeof body.imageBase64 === 'string' && body.imageBase64.trim().length > 0) {
+        const rawMime =
+          typeof body.mimeType === 'string'
+            ? body.mimeType.toLowerCase().trim()
+            : 'image/jpeg';
         const normalizedMime = rawMime === 'image/jpg' ? 'image/jpeg' : rawMime;
         if (!ALLOWED_IMAGE_MIME_TYPES.has(normalizedMime)) {
-          res.status(400).json({ error: 'Unsupported image format. Please upload JPG, PNG, or WebP.' });
+          res.status(400).json({
+            error: 'Unsupported image format. Please upload JPG, PNG, or WebP.',
+          });
           return;
         }
-        const cleanedBase64 = body.imageBase64.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        const cleanedBase64 = body.imageBase64.replace(
+          /^data:image\/[a-zA-Z0-9+.-]+;base64,/,
+          ''
+        );
         if (cleanedBase64.length > 14_000_000) {
-          res.status(400).json({ error: 'Image file is too large. Please upload an image under 10 MB.' });
+          res.status(400).json({
+            error: 'Image file is too large. Please upload an image under 10 MB.',
+          });
           return;
         }
         imagePart = {
@@ -95,33 +165,120 @@ async function startServer() {
         };
       }
 
-      if (!imagePart && !question) {
-        res.status(400).json({ error: 'Please upload a photo or enter a health question.' });
+      if (typeof body.audioBase64 === 'string' && body.audioBase64.trim().length > 0) {
+        const rawAudioMime =
+          typeof body.audioMimeType === 'string'
+            ? body.audioMimeType.toLowerCase().split(';')[0].trim()
+            : 'audio/webm';
+        const normalizedAudioMime =
+          rawAudioMime === 'audio/x-m4a' ? 'audio/mp4' : rawAudioMime;
+        if (!ALLOWED_AUDIO_MIME_TYPES.has(normalizedAudioMime)) {
+          res.status(400).json({
+            error: 'Unsupported audio format. Please record again or type your question.',
+          });
+          return;
+        }
+        const cleanedAudio = body.audioBase64.replace(
+          /^data:audio\/[a-zA-Z0-9+.-]+(?:;[^;]+)*;base64,/,
+          ''
+        );
+        if (cleanedAudio.length > 14_000_000) {
+          res.status(400).json({
+            error: 'Voice recording is too long. Please keep it concise.',
+          });
+          return;
+        }
+        audioPart = {
+          inlineData: {
+            mimeType: normalizedAudioMime,
+            data: cleanedAudio,
+          },
+        };
+      }
+
+      const hasSymptomInput =
+        symptomsList.length > 0 || otherSymptom.length > 0 || medications.length > 0;
+
+      if (!imagePart && !audioPart && !question && !hasSymptomInput) {
+        res.status(400).json({
+          error:
+            'Please record a voice note, type your question, select a symptom, or upload a medical photo.',
+        });
         return;
       }
 
       const ai = getGeminiClient();
 
-      const systemInstruction = `You are a warm, calm, compassionate women's health & medical literacy guide inside the "Women's Care" app.
+      const systemInstruction = `You are a warm, calm, compassionate women's health & medical literacy guide inside the "Women's Care | العناية بالمرأة" app.
 Your role:
-1. Language rule (CRITICAL): If the user wrote or spoke a question in ANY world language, you MUST respond completely (every JSON field) in that exact language. If the user only uploaded an image without text, respond completely in ${uiLangName} (${uiLangCode}).
-2. Translate complex lab test markers, clinical reports, ultrasound summaries, or medication/vitamin packaging into simple, reassuring, everyday language that an anxious or tired woman can easily understand.
-3. Explain general purpose/usage safely. For medications or supplements, clearly note general uses and common precautions without giving personalized dosing prescriptions.
-4. Never diagnose conditions or replace a physician. Always include a gentle, clear medical disclaimer advising her to confirm all results and dosages with her doctor or pharmacist.
-5. Current app context: ${contextMode}. Be supportive, non-alarmist, accurate, and concise.`;
+1. Language rule (CRITICAL): Listen carefully to any attached voice recording or read the user's typed text. If the user wrote or spoke in ANY world language/dialect (e.g., Arabic, English, French, etc.), you MUST respond completely (every JSON field) in clear, easy-to-understand ${uiLangName} (or the exact language they spoke/wrote). If no free text or speech language was clear, respond completely in ${uiLangName} (${uiLangCode}).
+2. Direct, Clear & Accurate Medical Answer Rule: Answer the user's EXACT symptom, lab report, or question directly and understandably—never vague fluff. Explain the real medical & physiological mechanism behind WHY that exact symptom happens during the menstrual cycle (before, during, or after), during pregnancy (by trimester/week), or in a lab report/medication, in plain everyday terms anyone can grasp.
+3. Organize your explanation clearly into the 3 key sections:
+   - possibleCauses ("لماذا يحدث هذا؟ / الأسباب المحتملة"): Direct, accurate, easy-to-understand medical explanation of why this exact symptom happens (or what the lab/medication means).
+   - homeRemedies & homeRemediesTips ("طرق التخفيف والعلاج المنزلي والتغذية"): Safe, practical nutrition, hydration, herbal/warmth comfort, and home relief tips tailored to the symptom and cycle/pregnancy timing.
+   - whenToSeeDoctor & warningSigns ("متى يجب استشارة الطبيب؟"): Clear red-flag warning signs that require seeing a doctor, plus a brief reassuring medical disclaimer.
+4. Never diagnose conditions or prescribe medication doses. Always advise confirming results, symptoms, and dosages with a qualified doctor or pharmacist.
+5. Current app context: ${contextMode}${topicFocus ? ` (focus: ${topicFocus})` : ''}. Be empathetic, direct, medically accurate, and easy to understand.`;
 
-      const userPromptText = question
-        ? `User question / note: "${question}"\n${imagePart ? 'Please also carefully read and explain the attached lab test, medical report, or medication/vitamin box image.' : 'Please answer clearly and gently.'}`
-        : `Please carefully read the attached lab test, medical report, or medication/vitamin box image and explain it in simple, reassuring everyday terms in ${uiLangName}.`;
+      const structuredSummaryLines: string[] = [];
+      if (topicFocus) {
+        structuredSummaryLines.push(`Medical topic focus: ${topicFocus}`);
+      }
+      if (cyclePhaseTiming) {
+        structuredSummaryLines.push(`Menstrual timing relative to period: ${cyclePhaseTiming}`);
+      }
+      if (cycleDayInfo) {
+        structuredSummaryLines.push(`Cycle tracking context: ${cycleDayInfo}`);
+      }
+      if (pregnancyInfo) {
+        structuredSummaryLines.push(`Pregnancy tracking context: ${pregnancyInfo}`);
+      }
+      if (symptomsList.length > 0) {
+        structuredSummaryLines.push(`Selected symptoms: ${symptomsList.join(', ')}`);
+      }
+      if (otherSymptom) {
+        structuredSummaryLines.push(`Other symptom described by user: ${otherSymptom}`);
+      }
+      if (duration) {
+        structuredSummaryLines.push(`Duration: ${duration}`);
+      }
+      if (severity) {
+        structuredSummaryLines.push(`Severity: ${severity}`);
+      }
+      if (medications) {
+        structuredSummaryLines.push(`Current medications/vitamins: ${medications}`);
+      }
+      if (question) {
+        structuredSummaryLines.push(`User's direct symptom question / notes: ${question}`);
+      }
+      if (audioPart) {
+        structuredSummaryLines.push(
+          'A voice recording from the user is attached. Listen carefully to her exact question or symptoms and answer directly and clearly.'
+        );
+      }
+      if (imagePart) {
+        structuredSummaryLines.push(
+          'An image of a lab test, medical report, or medication/vitamin box is attached. Please read and explain it clearly.'
+        );
+      }
 
-      const parts: Array<{ inlineData: { mimeType: string; data: string } } | { text: string }> = [];
+      const userPromptText =
+        structuredSummaryLines.join('\n') ||
+        `Please analyze the attached medical media or voice question and explain it in simple, reassuring everyday terms in ${uiLangName}.`;
+
+      const parts: Array<
+        { inlineData: { mimeType: string; data: string } } | { text: string }
+      > = [];
       if (imagePart) {
         parts.push(imagePart);
+      }
+      if (audioPart) {
+        parts.push(audioPart);
       }
       parts.push({ text: userPromptText });
 
       const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-4-hydrogen',
         contents: { parts },
         config: {
           systemInstruction,
@@ -131,50 +288,69 @@ Your role:
             properties: {
               title: {
                 type: Type.STRING,
-                description: 'Short, friendly title summarizing the report, medication, or question.',
+                description:
+                  'Short, friendly title summarizing the symptoms, report, or medication.',
               },
               detectedLanguage: {
                 type: Type.STRING,
-                description: 'BCP-47 language code of the response (e.g., ar, en, fr, es, de, tr, hi, zh, ja).',
+                description:
+                  'BCP-47 language code of the response (e.g., ar, en, fr, es, de, tr, hi, zh, ja).',
               },
-              reassuringSummary: {
+              possibleCauses: {
                 type: Type.STRING,
-                description: 'Warm, clear 2-4 sentence summary in simple everyday language.',
+                description:
+                  'Clear, reassuring explanation of possible causes (or what the lab/medication indicates) in plain everyday language.',
+              },
+              homeRemedies: {
+                type: Type.STRING,
+                description:
+                  'Warm overview of safe home relief, hydration, rest, and soothing comfort steps.',
+              },
+              homeRemediesTips: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: '3 to 4 actionable, safe home relief tips.',
+              },
+              whenToSeeDoctor: {
+                type: Type.STRING,
+                description:
+                  'Clear guidance on when to consult a healthcare professional.',
+              },
+              warningSigns: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description:
+                  '2 to 4 specific warning signs requiring medical evaluation.',
               },
               keyPoints: {
                 type: Type.ARRAY,
-                description: 'Key lab markers, report items, or medication details explained simply.',
+                description:
+                  'Optional key lab markers or medication ingredients if an image or medication was provided (empty array if symptom-only).',
                 items: {
                   type: Type.OBJECT,
                   properties: {
-                    label: { type: Type.STRING, description: 'Item, test marker, or ingredient name.' },
-                    explanation: { type: Type.STRING, description: 'Simple plain-language meaning.' },
-                    statusNote: { type: Type.STRING, description: 'Gentle observation or general reference note.' },
+                    label: { type: Type.STRING },
+                    explanation: { type: Type.STRING },
+                    statusNote: { type: Type.STRING },
                   },
                   required: ['label', 'explanation', 'statusNote'],
                 },
               },
-              generalGuidance: {
-                type: Type.STRING,
-                description: 'Safe, practical everyday wellness guidance or general usage notes.',
-              },
-              questionsForDoctor: {
-                type: Type.ARRAY,
-                items: { type: Type.STRING },
-                description: '2 to 3 helpful questions to ask her healthcare provider.',
-              },
               disclaimer: {
                 type: Type.STRING,
-                description: 'Clear medical disclaimer reminding her to confirm results and dosages with her doctor.',
+                description:
+                  'Brief medical disclaimer advising confirmation with a doctor or pharmacist.',
               },
             },
             required: [
               'title',
               'detectedLanguage',
-              'reassuringSummary',
+              'possibleCauses',
+              'homeRemedies',
+              'homeRemediesTips',
+              'whenToSeeDoctor',
+              'warningSigns',
               'keyPoints',
-              'generalGuidance',
-              'questionsForDoctor',
               'disclaimer',
             ],
           },
@@ -183,11 +359,14 @@ Your role:
 
       const rawText = (response.text ?? '').trim();
       if (!rawText) {
-        res.status(502).json({ error: 'Empty response from analysis service. Please try again.' });
+        res.status(502).json({
+          error: 'Empty response from analysis service. Please try again.',
+        });
         return;
       }
 
-      const parsed = JSON.parse(rawText);
+      const cleanJson = rawText.replace(/^```json\s*|\s*```$/g, '');
+      const parsed = JSON.parse(cleanJson);
       res.json(parsed);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Unknown server error';
@@ -199,7 +378,8 @@ Your role:
       }
       console.error('Medical analysis error:', message);
       res.status(500).json({
-        error: 'Could not complete analysis right now. Please check your connection and try again.',
+        error:
+          'Could not complete analysis right now. Please check your connection and try again.',
       });
     }
   });

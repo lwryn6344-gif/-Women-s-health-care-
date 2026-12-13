@@ -97,6 +97,11 @@ export function parseVoiceCommand(rawTranscript: string): VoiceAction {
     return { type: 'start_breathing' };
   }
 
+  // Nutrition guide
+  if (/nutrit|food|diet|eat|meal|تغذية|أكل|طعام|وجب|وحام|غذاء|nutrici|ernähr|beslen|पोषण|营养|栄養/i.test(t)) {
+    return { type: 'navigate', tab: 'nutrition' };
+  }
+
   // Pregnancy tracker
   if (/pregnan|trimester|due date|baby|حمل|الحمل|ولادة|جنين|grossesse|embarazo|schwanger|gebelik|गर्भ|孕|妊娠/i.test(t)) {
     return { type: 'navigate', tab: 'pregnancy' };
